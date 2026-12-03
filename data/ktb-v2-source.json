@@ -1933,6 +1933,36 @@
       "partial_alloc_rate": "14.9"
     },
     {
+      "source_ref": "MOEF:MOSF_000000000079539",
+      "maturity_code": "2Y",
+      "source_name": "국고03625-2809",
+      "auction_date": "2026-10-06",
+      "auction_type": "comp",
+      "plan_amt": 21000,
+      "bid_amt": 56980,
+      "won_amt": 21000,
+      "low_rate": "3.895",
+      "high_rate": "3.895",
+      "wavg_rate": "3.895",
+      "published_rate": null,
+      "partial_alloc_rate": "14.5"
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079558",
+      "maturity_code": "30Y",
+      "source_name": "국고04500-5609",
+      "auction_date": "2026-10-07",
+      "auction_type": "comp",
+      "plan_amt": 18000,
+      "bid_amt": 43310,
+      "won_amt": 18000,
+      "low_rate": "4.495",
+      "high_rate": "4.495",
+      "wavg_rate": "4.495",
+      "published_rate": null,
+      "partial_alloc_rate": "64.3"
+    },
+    {
       "source_ref": "MOEF:MOSF_000000000079577",
       "maturity_code": "KTBi",
       "source_name": "물가01125-3606",
@@ -1946,6 +1976,81 @@
       "wavg_rate": "1.686",
       "published_rate": null,
       "partial_alloc_rate": "92.6"
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079592",
+      "maturity_code": "3Y",
+      "source_name": "국고03500-2906",
+      "auction_date": "2026-10-12",
+      "auction_type": "comp",
+      "plan_amt": 24000,
+      "bid_amt": 66630,
+      "won_amt": 24000,
+      "low_rate": "3.940",
+      "high_rate": "3.940",
+      "wavg_rate": "3.940",
+      "published_rate": null,
+      "partial_alloc_rate": "45.0"
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079666",
+      "maturity_code": "50Y",
+      "source_name": "국고04625-7609",
+      "auction_date": "2026-10-16",
+      "auction_type": "comp",
+      "plan_amt": 6000,
+      "bid_amt": 14760,
+      "won_amt": 6000,
+      "low_rate": null,
+      "high_rate": null,
+      "wavg_rate": null,
+      "published_rate": "4.195",
+      "partial_alloc_rate": "12.5"
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079696",
+      "maturity_code": "10Y",
+      "source_name": "국고04250-3606",
+      "auction_date": "2026-10-19",
+      "auction_type": "comp",
+      "plan_amt": 21000,
+      "bid_amt": 60060,
+      "won_amt": 21000,
+      "low_rate": "4.155",
+      "high_rate": "4.155",
+      "wavg_rate": "4.155",
+      "published_rate": null,
+      "partial_alloc_rate": "32.7"
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079754",
+      "maturity_code": "5Y",
+      "source_name": "국고04125-3109",
+      "auction_date": "2026-10-26",
+      "auction_type": "comp",
+      "plan_amt": 22000,
+      "bid_amt": 63390,
+      "won_amt": 22000,
+      "low_rate": "3.935",
+      "high_rate": "3.935",
+      "wavg_rate": "3.935",
+      "published_rate": null,
+      "partial_alloc_rate": "90.3"
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079771",
+      "maturity_code": "20Y",
+      "source_name": "국고04500-4609",
+      "auction_date": "2026-10-27",
+      "auction_type": "comp",
+      "plan_amt": 7000,
+      "bid_amt": 18300,
+      "won_amt": 7000,
+      "low_rate": "4.155",
+      "high_rate": "4.155",
+      "wavg_rate": "4.155",
+      "published_rate": null,
+      "partial_alloc_rate": "43.5"
     }
   ],
   "noncomp": [
@@ -2947,6 +3052,125 @@
           "exercise_period": "2026.9.28.(월)",
           "amount": 0,
           "institution_count": null
+        }
+      ]
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079593",
+      "month": "2026-10-01",
+      "source_name": "국고03625-2809",
+      "parts": [
+        {
+          "auction_type": "nc2",
+          "source_name": "국고03625-2809",
+          "exercise_period": "2026.10.6.(화)∼10.8.(목), 10.12.(월)",
+          "amount": 4830,
+          "institution_count": 18
+        }
+      ]
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079620",
+      "month": "2026-10-01",
+      "source_name": "국고04500-5609",
+      "parts": [
+        {
+          "auction_type": "nc2",
+          "source_name": "국고04500-5609",
+          "exercise_period": "2026.10.7.(수), 10.8.(목), 10.12.(월), 10.13.(화)",
+          "amount": 4660,
+          "institution_count": 14
+        },
+        {
+          "auction_type": "nc3",
+          "source_name": "국고04500-5609",
+          "exercise_period": "2026.10.13.(화)",
+          "amount": 3600,
+          "institution_count": 20
+        }
+      ]
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079652",
+      "month": "2026-10-01",
+      "source_name": "국고03500-2906",
+      "parts": [
+        {
+          "auction_type": "nc2",
+          "source_name": "국고03500-2906",
+          "exercise_period": "2026.10.12.(월)∼10.15.(목)",
+          "amount": 5320,
+          "institution_count": 18
+        },
+        {
+          "auction_type": "nc3",
+          "source_name": "국고03500-2906",
+          "exercise_period": "2026.10.15.(목)",
+          "amount": 3100,
+          "institution_count": 20
+        }
+      ]
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079732",
+      "month": "2026-10-01",
+      "source_name": "국고04250-3606",
+      "parts": [
+        {
+          "auction_type": "nc2",
+          "source_name": "국고04250-3606",
+          "exercise_period": "2026.10.19.(월)∼10.22.(목)",
+          "amount": 4540,
+          "institution_count": 14
+        },
+        {
+          "auction_type": "nc3",
+          "source_name": "국고04250-3606",
+          "exercise_period": "2026.10.22.(목)",
+          "amount": 1330,
+          "institution_count": 8
+        }
+      ]
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079799",
+      "month": "2026-10-01",
+      "source_name": "국고04125-3109",
+      "parts": [
+        {
+          "auction_type": "nc2",
+          "source_name": "국고04125-3109",
+          "exercise_period": "2026.10.26.(월)∼10.29.(목)",
+          "amount": 4850,
+          "institution_count": 18
+        },
+        {
+          "auction_type": "nc3",
+          "source_name": "국고04125-3109",
+          "exercise_period": "2026.10.29.(목)",
+          "amount": 3100,
+          "institution_count": 20
+        }
+      ]
+    },
+    {
+      "source_ref": "MOEF:MOSF_000000000079812",
+      "month": "2026-10-01",
+      "source_name": "국고04500-4609",
+      "parts": [
+        {
+          "auction_type": "nc2",
+          "source_name": "국고04500-4609",
+          "exercise_period": "2026.10.27.(화)∼10.30.(금)",
+          "amount": 1600,
+          "institution_count": 14
+        },
+        {
+          "auction_type": "nc3",
+          "source_name": "국고04500-4609",
+          "exercise_period": "2026.10.30.(금)",
+          "amount": 1600,
+          "institution_count": 20
         }
       ]
     }

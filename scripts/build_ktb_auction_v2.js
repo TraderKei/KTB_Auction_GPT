@@ -39,26 +39,26 @@ const planRows = snapshot.plans.flatMap(plan => plan.rows.map((row, index) => ({
 const normalizedName = name => String(name || '').replace(/\([^)]*\)$/, '').trim();
 const key = row => `${row.auction_date}|${row.maturity_code}|${normalizedName(row.source_name)}`;
 const plannedByKey = new Map(planRows.map(row => [key(row), row]));
-const resultKeys = new Set(snapshot.results.map(key));
+// Monthly plans can use a provisional coupon (00000) or a coupon that changes at issuance.
+// The auction date, tenor, amount and maturity suffix together identify the published result.
+const maturitySuffix = name => normalizedName(name).match(/-(\d{4})$/)?.[1];
+const matchedPlan = row => {
+  const exact = plannedByKey.get(key(row));
+  if (exact) return exact;
+  const candidates = planRows.filter(plan => plan.auction_date === row.auction_date &&
+    plan.maturity_code === row.maturity_code && plan.plan_amt === num(row.plan_amt) &&
+    maturitySuffix(plan.source_name) === maturitySuffix(row.source_name));
+  return candidates.length === 1 ? candidates[0] : null;
+};
 const results = snapshot.results.map((row, index) => {
-  const plan = plannedByKey.get(key(row));
+  const plan = matchedPlan(row);
   const scheduled = num(row.plan_amt) ?? plan?.plan_amt ?? null;
-  const ref = benchmark(row.maturity_code, row.auction_date);
   const demoFields = [];
-  const chosen = (field, value, synthetic) => {
-    if (value != null) return value;
-    demoFields.push(field);
-    return synthetic;
-  };
-  const bid = chosen('bid', num(row.bid_amt), scheduled == null ? null : Math.round(scheduled*ref.btc/10)*10);
-  const won = chosen('won', num(row.won_amt), scheduled);
-  const baseRate = num(row.wavg_rate) ?? num(row.published_rate) ?? ref.rate;
-  const wavg = chosen('wavg', num(row.wavg_rate), round(baseRate,3));
-  const hi = chosen('hi', num(row.high_rate), round(wavg+0.009,3));
-  const lo = chosen('lo', num(row.low_rate), round(Math.min(wavg,hi)-0.012,3));
-  const par = chosen('par', num(row.partial_alloc_rate), round(clamp(50+18*Math.sin(index*0.9),15,90),1));
-  const btc = bid && scheduled ? bid/scheduled : ref.btc;
-  const spr = modeledSpread(btc,(hi-wavg)*100,index);
+  const bid = num(row.bid_amt), won = num(row.won_amt);
+  const wavg = num(row.wavg_rate), hi = num(row.high_rate), lo = num(row.low_rate);
+  const par = num(row.partial_alloc_rate);
+  const btc = bid && scheduled ? bid/scheduled : benchmark(row.maturity_code, row.auction_date).btc;
+  const spr = modeledSpread(btc, hi != null && wavg != null ? (hi-wavg)*100 : 0, index);
   demoFields.push('spr');
   return {d:row.auction_date, code:row.source_ref, nm:row.source_name, mat:row.maturity_code,
     seq:plan?.tranche || '—', t:'comp', plan:scheduled,
@@ -66,21 +66,6 @@ const results = snapshot.results.map((row, index) => {
     published:num(row.published_rate), spr, nc:null, pd:null, pay:plan?.pay_date || nextBusinessDay(row.auction_date),
     src:'MOFE', source_ref:row.source_ref, demoFields};
 });
-for (const row of planRows) {
-  if (resultKeys.has(key(row))) continue;
-  const ref = benchmark(row.maturity_code,row.auction_date);
-  const index = results.length;
-  const wavg = round(ref.rate + 0.015*Math.sin(index*0.8),3);
-  const hi = round(wavg+0.009,3);
-  const bid = Math.round(row.plan_amt*ref.btc/10)*10;
-  results.push({d:row.auction_date, code:`${row.source_ref}:${row.index}`, nm:row.source_name,
-    mat:row.maturity_code, seq:row.tranche || '—', t:'comp', plan:row.plan_amt,
-    bid, won:row.plan_amt, hi, wavg, lo:round(wavg-0.012,3),
-    par:round(clamp(50+18*Math.sin(index*0.9),15,90),1),
-    spr:modeledSpread(bid/row.plan_amt,(hi-wavg)*100,index), nc:null,
-    pd:null, pay:row.pay_date, synthetic:true, src:'DEMO', source_ref:row.source_ref,
-    demoFields:['bid','won','hi','wavg','lo','par','spr']});
-}
 const noncomp = snapshot.noncomp.flatMap(disclosure => disclosure.parts.map((part, index) => ({
   d:dateInPeriod(part.exercise_period) || disclosure.month, code:`${disclosure.source_ref}:${index}`,
   nm:part.source_name, mat:'—', seq:'—', t:part.auction_type,
@@ -166,10 +151,10 @@ const matMonthlyTrend = Object.fromEntries(mats.map((mat,matIndex) => {
   const btc = [], tail = [], spr = [], score = [];
   for (let i=0;i<months.length;i++) {
     const rows = results.filter(row=>row.mat===mat && monthOf(row)===months[i] && row.t==='comp');
-    const avg = (values,fallback) => values.length ? round(sum(values)/values.length,2) : fallback;
+    const avg = (values,fallback) => {const observed=values.filter(Number.isFinite);return observed.length ? round(sum(observed)/observed.length,2) : fallback;};
     const ref = benchmark(mat,`${months[i]}-15`);
     const b = avg(rows.map(row=>row.bid/row.plan),round(ref.btc,2));
-    const t = avg(rows.map(row=>(row.hi-row.wavg)*100),round(clamp(0.7+0.16*matIndex+0.12*Math.sin(i),0.5,2.2),2));
+    const t = avg(rows.map(row=>row.hi!=null && row.wavg!=null ? (row.hi-row.wavg)*100 : null),round(clamp(0.7+0.16*matIndex+0.12*Math.sin(i),0.5,2.2),2));
     const s = avg(rows.map(row=>row.spr),modeledSpread(b,t,i+matIndex));
     btc.push(b); tail.push(t); spr.push(s);
     score.push(Math.round(clamp(55+11*(b-2.5)-6*t-4*s,20,85)));
@@ -268,7 +253,7 @@ html = html.replace(/kpiSpark\("spk1",\[12\.8[^;]*;/,
 html = html.replace('RESULTS.find(r=>r.code==="KR103501GD68" && !r.planned && r.hi!=null && r.d.startsWith(initYmPrefix))', 'RESULTS.find(r=>r.t==="comp" && !r.planned && r.hi!=null && r.d.startsWith(initYmPrefix))');
 html = html.replace('RESULTS.find(r=>r.code==="KR103501GD68" && !r.planned && r.hi!=null)', 'RESULTS.find(r=>r.t==="comp" && !r.planned && r.hi!=null)');
 html = html.replace('RESULTS.find(r=>r.code==="KR103501GD68")', 'RESULTS.find(r=>r.t==="comp")');
-const banner = `<div id="v2-source-banner" style="padding:7px 14px;background:#123755;color:#fff;font-size:12px;line-height:1.5">v2 데이터 기준 · <strong>재정경제부 원문</strong>: 2026년 1~10월 계획, 일부 입찰결과·비경쟁인수·매입·교환. <strong>한국은행 ECOS</strong>: 2026-10-07 국고채 30년 유통금리 4.491% (참고값). <strong>모형값 *</strong>: 결과가 없는 계획의 응찰·낙찰, 민평대비·수요점수, 2025년 비교·연간 전망, 만기상환·교환 순증감·순공급. 같은 만기 공시값과 월별 계획 규모를 기준으로 생성한 화면 예시이며 실제 거래·공시 수치가 아닙니다. 10월 결과와 9월 이후 비경쟁 결과는 수집이 불완전합니다. <a href="https://mofe.go.kr/st/fnancstats/ktb50201.do" style="color:#aee2ff">공식 입찰결과</a> · <a href="https://ecos.bok.or.kr/api/" style="color:#aee2ff">ECOS</a></div>`;
+const banner = `<div id="v2-source-banner" style="padding:7px 14px;background:#123755;color:#fff;font-size:12px;line-height:1.5">v2 데이터 기준 · <strong>재정경제부 원문</strong>: 2026년 1~10월 계획·경쟁입찰·비경쟁인수 일부, 매입·교환 일부. P2 경쟁입찰 결과는 공시값만 표시하며, 단일 낙찰금리 공시의 세부 금리는 비워 둡니다. <strong>한국은행 ECOS</strong>: 2026-10-07 국고채 30년 유통금리 4.491% (참고값). <strong>모형값 *</strong>: 민평대비·수요점수, 2025년 비교·연간 전망, 만기상환·교환 순증감·순공급. <a href="https://mofe.go.kr/st/fnancstats/ktb50201.do" style="color:#aee2ff">공식 입찰결과</a> · <a href="https://ecos.bok.or.kr/api/" style="color:#aee2ff">ECOS</a></div>`;
 html = html.replace('<section class="screen on" id="scr-auc">', banner + '\n<section class="screen on" id="scr-auc">');
 html = html.replace('</style>', '[data-source="DEMO"]::after{content:" *";color:var(--warn);font-size:.8em}\n</style>');
 html = html.replace('KTB TERMINAL Mock-up · 화면 설계 전용', 'KTB TERMINAL v2 · 공식 공시 스냅샷 + 표시용 더미');

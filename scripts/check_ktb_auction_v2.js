@@ -12,11 +12,18 @@ const assert = require('assert');
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(pathToFileURL(path.resolve(__dirname,'../KTB_AUCTION_V2.html')).href);
   assert.equal(await page.evaluate(() => V2.planDisclosures.length), 10);
-  assert.equal(await page.evaluate(() => V2.results.filter(r => r.t === 'comp' && r.src === 'MOFE').length), 79);
-  assert((await page.evaluate(() => V2.results.filter(r => r.synthetic).length)) > 0);
+  assert.equal(await page.evaluate(() => V2.results.filter(r => r.t === 'comp' && r.src === 'MOFE').length), 86);
+  assert.equal(await page.evaluate(() => V2.results.filter(r => r.t.startsWith('nc')).length), 106);
+  assert.equal(await page.evaluate(() => V2.results.filter(r => r.synthetic).length), 0);
+  assert.deepEqual(await page.evaluate(() => {
+    const row=V2.results.find(r=>r.code==='MOEF:MOSF_000000000079771');
+    return [row.d,row.nm,row.bid,row.wavg,row.par,row.nc];
+  }),['2026-10-27','국고04500-4609',18300,4.155,43.5,3200]);
+  assert(await page.evaluate(() => V2.results.filter(r=>r.t==='comp' && r.wavg==null).every(r=>r.hi==null && r.lo==null)));
+  assert(await page.evaluate(() => !V2.results.some(r=>r.t==='comp' && r.nm.includes('00000-'))));
   assert.equal(await page.evaluate(() => V2.ecosMarket.rate), 4.491);
   assert((await page.evaluate(() => V2.ncbTypes.reduce((sum, row) => sum + row.amt, 0))) > 0);
-  assert((await page.locator('#v2-source-banner').innerText()).includes('모형값'));
+  assert((await page.locator('.footnote').innerText()).includes('P2 입찰결과'));
   const consistency = await page.evaluate(() => ({
     annual:V2.planYoy.every(row=>Math.abs(row.cy-V2.monthlyPlan[row.mat].cy.reduce((a,b)=>a+b,0))<0.01),
     net:V2.sdSeries.issue.every((value,i)=>Number.isFinite(value-V2.sdSeries.redeem[i]-V2.sdSeries.buyback[i]+V2.sdSeries.exchange[i])),
@@ -32,8 +39,11 @@ const assert = require('assert');
     if (tab === 'sd') assert((await page.locator('#sdWFDetail').innerText()).includes('순공급 Net Supply'));
     if (tab === 'auc') assert((await page.locator('#blotBody').innerText()).includes('비경쟁'));
   }
+  assert(await page.evaluate(() => [...document.querySelectorAll('#blotBody td[data-source="DEMO"]')]
+    .every(cell=>cell.dataset.field==='auc.spread_vs_mts')));
+  assert((await page.locator('#blotBody').innerText()).includes('18,300'));
   assert.deepEqual(errors, []);
-  console.log('V2 browser check passed: 6 tabs, 79 official results, 10 plans, synthetic consistency, no JavaScript errors');
+  console.log('V2 browser check passed: 6 tabs, 86 official results, 106 noncompetitive rows, no synthetic auction results, no JavaScript errors');
   } finally {
     await browser.close();
   }
