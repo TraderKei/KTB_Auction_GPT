@@ -689,15 +689,29 @@ const AT = {
    · pd(참여 PD수): 비경쟁 II(PD옵션)에서만 공시되는 값 → 그 외 유형은 null. 화면 블로터에서는 미표기.
    · 비경쟁은 I/II/III/IV 유형이 있으며, 특히 비경쟁 II(PD옵션)는 지표물 경쟁입찰마다 연계되어
      여러 일자에 반복 발생한다(각 일자 모두 표기). */
-/* 2026-11 재정경제부 입찰결과 공시. 미공시 민평대비는 null로 둔다. */
-const NOV_RESULTS = [
+/* 2026-11~12 재정경제부 입찰결과 공시. 미공시 민평대비는 null로 둔다. */
+const RECENT_RESULTS = [
   {d:"2026-11-02",code:"MOEF:MOSF_000000000079825",nm:"국고03625-2809",mat:"2Y",seq:"26-7",t:"comp",plan:18000,bid:47450,won:18000,hi:3.725,wavg:3.725,lo:3.725,par:78.4,spr:null,nc:4090,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079825",demoFields:[]},
   {d:"2026-11-02",code:"MOEF:MOSF_000000000079869:0",nm:"국고03625-2809",mat:"2Y",seq:"—",t:"nc2",plan:null,bid:null,won:4090,hi:null,wavg:null,lo:null,par:null,spr:null,nc:4090,pd:17,src:"MOFE",source_ref:"MOEF:MOSF_000000000079869",exercise_period:"2026.11.2.(월)∼11.5.(목)",demoFields:[]},
   {d:"2026-11-03",code:"MOEF:MOSF_000000000079845",nm:"국고04500-5609",mat:"30Y",seq:"26-8",t:"comp",plan:20000,bid:39360,won:20000,hi:4.070,wavg:4.070,lo:4.070,par:93.6,spr:null,nc:8620,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079845",demoFields:[]},
   {d:"2026-11-03",code:"MOEF:MOSF_000000000079897:0",nm:"국고04500-5609",mat:"30Y",seq:"—",t:"nc2",plan:null,bid:null,won:5020,hi:null,wavg:null,lo:null,par:null,spr:null,nc:5020,pd:16,src:"MOFE",source_ref:"MOEF:MOSF_000000000079897",exercise_period:"2026.11.3.(화)∼11.6.(금)",demoFields:[]},
   {d:"2026-11-06",code:"MOEF:MOSF_000000000079897:1",nm:"국고04500-5609",mat:"30Y",seq:"—",t:"nc3",plan:null,bid:null,won:3600,hi:null,wavg:null,lo:null,par:null,spr:null,nc:3600,pd:19,src:"MOFE",source_ref:"MOEF:MOSF_000000000079897",exercise_period:"2026.11.6.(금)",demoFields:[]},
-  {d:"2026-11-09",code:"MOEF:MOSF_000000000079902",nm:"국고03500-2906",mat:"3Y",seq:"26-5",t:"comp",plan:11000,bid:33330,won:11000,hi:3.650,wavg:3.650,lo:3.650,par:50.2,spr:null,nc:null,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079902",demoFields:[]},
-  {d:"2026-11-09",code:"MOEF:MOSF_000000000079900",nm:"국고03625-2912",mat:"3Y",seq:"26-12",t:"comp",plan:11000,bid:35340,won:11000,hi:3.645,wavg:3.645,lo:3.645,par:22.5,spr:null,nc:null,bidTime:"09:40~10:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079900",demoFields:[]}
+  {d:"2026-11-09",code:"MOEF:MOSF_000000000079902",nm:"국고03500-2906",mat:"3Y",seq:"26-5",t:"comp",plan:11000,bid:33330,won:11000,hi:3.650,wavg:3.650,lo:3.650,par:50.2,spr:null,nc:0,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079902",demoFields:[]},
+  {d:"2026-11-09",code:"MOEF:MOSF_000000000079900",nm:"국고03625-2912",mat:"3Y",seq:"26-12",t:"comp",plan:11000,bid:35340,won:11000,hi:3.645,wavg:3.645,lo:3.645,par:22.5,spr:null,nc:0,bidTime:"09:40~10:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079900",demoFields:[]},
+  {d:"2026-11-13",code:"MOEF:MOSF_000000000079954",nm:"국고04625-7609",mat:"50Y",seq:"26-11",t:"comp",plan:7000,bid:11200,won:7000,hi:4.040,wavg:4.040,lo:4.040,par:34.3,spr:null,nc:null,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079954",demoFields:[]},
+  {d:"2026-11-16",code:"MOEF:MOSF_000000000079969",nm:"국고03875-3612",mat:"10Y",seq:"26-13",t:"comp",plan:11000,bid:30580,won:11000,hi:3.940,wavg:3.940,lo:3.940,par:92.8,spr:null,nc:2740,bidTime:"09:40~10:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079969",demoFields:[]},
+  {d:"2026-11-16",code:"MOEF:MOSF_000000000079970",nm:"국고04250-3606",mat:"10Y",seq:"26-6",t:"comp",plan:11000,bid:33480,won:11000,hi:3.985,wavg:3.985,lo:3.985,par:99.3,spr:null,nc:5740,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079970",demoFields:[]},
+  {d:"2026-11-16",code:"MOEF:MOSF_000000000080005:0",nm:"국고04250-3606",mat:"10Y",seq:"—",t:"nc2",plan:null,bid:null,won:2640,hi:null,wavg:null,lo:null,par:null,spr:null,nc:2640,pd:16,src:"MOFE",source_ref:"MOEF:MOSF_000000000080005",exercise_period:"2026.11.16.(월)∼11.19.(목)",demoFields:[]},
+  {d:"2026-11-16",code:"MOEF:MOSF_000000000080005:1",nm:"국고03875-3612",mat:"10Y",seq:"—",t:"nc2",plan:null,bid:null,won:2740,hi:null,wavg:null,lo:null,par:null,spr:null,nc:2740,pd:11,src:"MOFE",source_ref:"MOEF:MOSF_000000000080005",exercise_period:"2026.11.16.(월)∼11.19.(목)",demoFields:[]},
+  {d:"2026-11-19",code:"MOEF:MOSF_000000000080005:2",nm:"국고04250-3606",mat:"10Y",seq:"—",t:"nc3",plan:null,bid:null,won:3100,hi:null,wavg:null,lo:null,par:null,spr:null,nc:3100,pd:19,src:"MOFE",source_ref:"MOEF:MOSF_000000000080005",exercise_period:"2026.11.19.(목)",demoFields:[]},
+  {d:"2026-11-23",code:"MOEF:MOSF_000000000080026",nm:"국고04125-3109",mat:"5Y",seq:"26-9",t:"comp",plan:23000,bid:68590,won:23000,hi:3.715,wavg:3.715,lo:3.715,par:18.1,spr:null,nc:8470,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000080026",demoFields:[]},
+  {d:"2026-11-23",code:"MOEF:MOSF_000000000080068:0",nm:"국고04125-3109",mat:"5Y",seq:"—",t:"nc2",plan:null,bid:null,won:5370,hi:null,wavg:null,lo:null,par:null,spr:null,nc:5370,pd:18,src:"MOFE",source_ref:"MOEF:MOSF_000000000080068",exercise_period:"2026.11.23.(월)∼11.26.(목)",demoFields:[]},
+  {d:"2026-11-24",code:"MOEF:MOSF_000000000080034",nm:"국고04500-4609",mat:"20Y",seq:"26-10",t:"comp",plan:8000,bid:19020,won:8000,hi:4.000,wavg:4.000,lo:4.000,par:7.1,spr:null,nc:3500,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000080034",demoFields:[]},
+  {d:"2026-11-24",code:"MOEF:MOSF_000000000080087:0",nm:"국고04500-4609",mat:"20Y",seq:"—",t:"nc2",plan:null,bid:null,won:1900,hi:null,wavg:null,lo:null,par:null,spr:null,nc:1900,pd:13,src:"MOFE",source_ref:"MOEF:MOSF_000000000080087",exercise_period:"2026.11.24.(화)∼11.27.(금)",demoFields:[]},
+  {d:"2026-11-26",code:"MOEF:MOSF_000000000080068:1",nm:"국고04125-3109",mat:"5Y",seq:"—",t:"nc3",plan:null,bid:null,won:3100,hi:null,wavg:null,lo:null,par:null,spr:null,nc:3100,pd:19,src:"MOFE",source_ref:"MOEF:MOSF_000000000080068",exercise_period:"2026.11.26.(목)",demoFields:[]},
+  {d:"2026-11-27",code:"MOEF:MOSF_000000000080087:1",nm:"국고04500-4609",mat:"20Y",seq:"—",t:"nc3",plan:null,bid:null,won:1600,hi:null,wavg:null,lo:null,par:null,spr:null,nc:1600,pd:19,src:"MOFE",source_ref:"MOEF:MOSF_000000000080087",exercise_period:"2026.11.27.(금)",demoFields:[]},
+  {d:"2026-11-30",code:"MOEF:MOSF_000000000080093",nm:"국고03625-2809",mat:"2Y",seq:"26-7",t:"comp",plan:2000,bid:7550,won:2000,hi:3.690,wavg:3.690,lo:3.690,par:31.8,spr:null,nc:null,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000080093",demoFields:[]},
+  {d:"2026-12-01",code:"MOEF:MOSF_000000000080103",nm:"국고04500-5609",mat:"30Y",seq:"26-8",t:"comp",plan:6000,bid:16020,won:6000,hi:3.870,wavg:3.868,lo:3.830,par:9.1,spr:null,nc:null,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000080103",demoFields:[]}
 ];
 /* Bid yield ranges matched to the local competition-result table by date, name, planned amount and bids; unmatched rows stay unavailable. */
 const BID_RATE_RANGE_BY_CODE = {
@@ -767,8 +781,15 @@ const BID_RATE_RANGE_BY_CODE = {
   "MOEF:MOSF_000000000079321":[4.000,4.850],
   "MOEF:MOSF_000000000079335":[4.485,4.545],
   "MOEF:MOSF_000000000079577":[1.645,1.770],
+  "MOEF:MOSF_000000000079954":[3.600,4.150],
+  "MOEF:MOSF_000000000079969":[3.905,4.010],
+  "MOEF:MOSF_000000000079970":[3.975,4.045],
+  "MOEF:MOSF_000000000080026":[3.685,3.755],
+  "MOEF:MOSF_000000000080034":[3.975,4.045],
+  "MOEF:MOSF_000000000080093":[3.670,3.730],
+  "MOEF:MOSF_000000000080103":[3.830,3.905],
 };
-const RESULTS = V2.results.concat(NOV_RESULTS);
+const RESULTS = V2.results.concat(RECENT_RESULTS);
 
 /* 히트맵: 만기 × 최근 8개 입찰회차 종합 수요강도 스코어(0~100). 100=강세 */
 const HEAT_LABELS = V2.heatLabels;
@@ -944,23 +965,39 @@ const WF = [
 /* 비경쟁 인수 분석 (KTB NCB 화면) — 종목·차수별 비경쟁 인수 현황 (억원, 공개데이터만)
    won=경쟁낙찰액, ncomp=비경쟁인수액 (auction_result), pdc=참여 PD수 (딜러명 없는 집계)
    ※ 개별 PD(딜러명)·옵션한도(EST)·옵션행사율은 미공개 → 사용하지 않음. 아래는 목업 더미데이터. */
-const NCB_ROWS = V2.ncbRows;
+const recentNoncomp = RECENT_RESULTS.filter(r=>r.t.startsWith("nc") && r.nc>0);
+const NCB_ROWS = V2.ncbRows.concat(recentNoncomp.map(r=>{
+  const issue = RECENT_RESULTS.find(x=>x.t==="comp" && x.nm===r.nm && x.d.slice(0,7)===r.d.slice(0,7));
+  const total = recentNoncomp.filter(x=>x.nm===r.nm && x.d.slice(0,7)===r.d.slice(0,7)).reduce((sum,x)=>sum+x.nc,0);
+  return {nm:r.nm,mat:r.mat,tr:r.exercise_period,won:issue ? Math.round(issue.won*r.nc/total) : 0,
+    ncomp:r.nc,pdc:r.pd,src:"MOFE",syntheticWon:!issue,syntheticPd:false};
+}));
 
 /* 비경쟁 유형(nc1~nc4)별 인수액 (억원, 최근월 집계) — auction_schedule.auction_type + 결과공시 */
-const NCB_TYPES = V2.ncbTypes;
+const NCB_TYPES = V2.ncbTypes.map(type=>({...type,
+  amt:RECENT_RESULTS.filter(r=>r.d.startsWith("2026-11") && r.t===type.code).reduce((sum,r)=>sum+r.nc,0)}));
 
 /* 월별 경쟁/비경쟁 인수 시계열 12개월 (조원) — 월 집계 (MOEF_KTB) */
-const NCB_SERIES = V2.ncbSeries;
+const NCB_SERIES = {labels:[...V2.ncbSeries.labels,"26-11","26-12"],
+  won:[...V2.ncbSeries.won,...["2026-11","2026-12"].map(month=>+(RECENT_RESULTS.filter(r=>r.t==="comp" && r.d.startsWith(month)).reduce((sum,r)=>sum+r.won,0)/10000).toFixed(3))],
+  noncomp:[...V2.ncbSeries.noncomp,...["2026-11","2026-12"].map(month=>+(RECENT_RESULTS.filter(r=>r.t.startsWith("nc") && r.d.startsWith(month)).reduce((sum,r)=>sum+r.nc,0)/10000).toFixed(3))]};
 
 /* 월별 발행/순공급 시계열 12개월 (조원) — S/D 화면 */
 const SD_SERIES = V2.sdSeries;
 
-/* ── R3 동일 만기 최근 6개월 추이 (월별 지표물 경쟁입찰 회차 집계, 더미데이터) ──────
-   각 만기별로 12개월(25-10~26-09) 응찰률(btc,배)·테일(tail,bp)·민평대비(spr,bp) 시계열.
-   R3 스파크라인은 이 중 선택 종목의 만기 × 최근 6개월(선택월 기준) 구간을 잘라 그린다.
-   최근 3개월(07~09)은 RESULTS 실측 회차와 정합하도록 tail 근사값을 맞췄다. 단위: 배/bp. */
-const MAT_MONTH_LABELS = V2.matMonthLabels;
-const MAT_MONTHLY_TREND = V2.matMonthlyTrend;
+/* ── R3 동일 만기 최근 6개월 추이 ──────
+   기존 보존 시계열 뒤에 11~12월 공시 경쟁입찰의 월평균을 연결한다.
+   해당 월 입찰이나 민평 원천값이 없으면 null로 두어 추정값처럼 그리지 않는다. */
+const MAT_MONTH_LABELS = [...V2.matMonthLabels,"26-11","26-12"];
+const MAT_MONTHLY_TREND = Object.fromEntries(MATS.map(mat=>{
+  const base=V2.matMonthlyTrend[mat];
+  const monthly=["2026-11","2026-12"].map(month=>{
+    const rows=RECENT_RESULTS.filter(r=>r.t==="comp" && r.mat===mat && r.d.startsWith(month));
+    const avg=fn=>rows.length ? +(rows.reduce((sum,r)=>sum+fn(r),0)/rows.length).toFixed(2) : null;
+    return {btc:avg(r=>r.bid/r.plan),tail:avg(r=>(r.hi-r.wavg)*100),spr:null,score:null};
+  });
+  return [mat,Object.fromEntries(["btc","tail","spr","score"].map(key=>[key,[...base[key],...monthly.map(row=>row[key])]]))];
+}));
 
 /* ── D1/D2 만기별 월간 수요강도 스코어 시계열 (0~100, 高=강세, 더미데이터) ──────────
    HEAT.score(회차 기준)를 월(25-10~26-09) 축으로 재구성. D1 라인차트·D2 히트맵이 공유하며
@@ -994,9 +1031,9 @@ function heatColor(metric, v){
 /* ---------- 상태 ---------- */
 let activeTypes = new Set(Object.keys(AT));
 
-/* 조회월 상태 — P1 캘린더 전용. 기준시점 2026-09. (P2 블로터는 아래 별도 기간 상태로 분리 — P1↔P2 월 연동 제거됨)
+/* 조회월 상태 — P1 캘린더 전용. (P2 블로터는 아래 별도 기간 상태로 분리 — P1↔P2 월 연동 제거됨)
    과거 월 조회 가능. viewYear/viewMonth(0-based) 변경 시 setViewMonth() 로 P1 캘린더만 재렌더 */
-const TODAY = { y:2026, m:10, d:12 };           /* 화면 기준일 2026-11-12 — 0-based month */
+const TODAY = { y:2026, m:11, d:3 };            /* 공시 확인일 2026-12-03 — 0-based month */
 const DATA_MIN = { y:2026, m:0 };               /* 조회 가능한 첫 월: 2026-01 */
 let viewYear = TODAY.y, viewMonth = TODAY.m;    /* 현재 조회중인 연/월(0-based) */
 const ymStr = (y,m)=> `${y}-${String(m+1).padStart(2,"0")}`;   /* "YYYY-MM" */
@@ -1032,16 +1069,14 @@ const CAL_LABEL = {
   ex:r=>"교환"
 };
 
-/* 2026-11 월간 발행계획(2026-10-29)과 국채시장 개별 발행공고(11-10/11-11).
-   결과가 확인된 입찰은 NOV_RESULTS에 두고, 미연결 일정만 여기에 남긴다. */
+/* 2026-12 국채시장 공식 캘린더와 11-26 월간 발행계획.
+   결과가 확인된 입찰은 RECENT_RESULTS에 두고, 아직 미실시인 일정만 여기에 남긴다. */
 const CAL_SCHEDULE = [
-  {d:"2026-11-06",t:"ex",mat:"—",nm:"물가채 교환",seq:"—",plan:1000,notice:"elapsed"},
-  {d:"2026-11-13",t:"comp",mat:"50Y",nm:"국고04625-7609",seq:"26-11",plan:7000,notice:"announced"},
-  {d:"2026-11-16",t:"comp",mat:"10Y",nm:"국고04250-3606",seq:"26-6",plan:11000,notice:"announced"},
-  {d:"2026-11-16",t:"comp",mat:"10Y",nm:"국고00000-3612",seq:"26-13",plan:11000,notice:"announced"},
-  {d:"2026-11-17",t:"ex",mat:"—",nm:"명목채 교환",seq:"—",plan:4000,notice:"monthly"},
-  {d:"2026-11-23",t:"comp",mat:"5Y",nm:"국고04125-3109",seq:"26-9",plan:23000,notice:"monthly"},
-  {d:"2026-11-24",t:"comp",mat:"20Y",nm:"국고04500-4609",seq:"26-10",plan:8000,notice:"monthly"}
+  {d:"2026-12-07",t:"comp",mat:"3Y",nm:"국고03625-2912",seq:"—",plan:5000,notice:"announced"},
+  {d:"2026-12-11",t:"comp",mat:"50Y",nm:"국고04625-7609",seq:"—",plan:1500,notice:"monthly"},
+  {d:"2026-12-14",t:"comp",mat:"10Y",nm:"국고03875-3612",seq:"—",plan:4000,notice:"monthly"},
+  {d:"2026-12-21",t:"comp",mat:"5Y",nm:"국고04125-3109",seq:"—",plan:2000,notice:"monthly"},
+  {d:"2026-12-22",t:"comp",mat:"20Y",nm:"국고04500-4609",seq:"—",plan:1500,notice:"monthly"}
 ];
 
 /* ---------- P1 캘린더 ---------- */
@@ -2393,12 +2428,12 @@ function initBlotRange(){
 initBlotRange();
 
 /* ---------- init ---------- */
-/* 기본 선택 입찰: P1 초기 조회월(2026-09) 안의 KR103501GD68(10Y) 낙찰분을 우선 선택 →
+/* 기본 선택 입찰: P1 초기 조회월의 완료된 경쟁입찰 중 최신 낙찰분을 우선 선택 →
    초기 로드 시 P2 블로터(기본 기간=전체)에 선택행이 보이고 KPI가 채워진다. 없으면 해당 종목 첫 레코드로 폴백. */
 const initYmPrefix = ymStr(viewYear,viewMonth) + "-";
 selectedAuction =
-  RESULTS.find(r=>r.t==="comp" && !r.planned && r.hi!=null && r.d.startsWith(initYmPrefix))
-  || RESULTS.find(r=>r.t==="comp" && !r.planned && r.hi!=null)
+  RESULTS.filter(r=>r.t==="comp" && !r.planned && r.hi!=null && r.d.startsWith(initYmPrefix)).at(-1)
+  || RESULTS.filter(r=>r.t==="comp" && !r.planned && r.hi!=null).at(-1)
   || RESULTS.find(r=>r.t==="comp");
 renderCal(); renderBlotter();
 renderDict();
