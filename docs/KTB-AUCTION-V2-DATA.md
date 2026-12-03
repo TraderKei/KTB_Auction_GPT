@@ -4,7 +4,7 @@
 
 ## 현재 v2 스냅샷
 
-- 2026-12-03 기준 `KTB_AUCTION_V2.html`에는 재정경제부 [국고채 입찰결과](https://mofe.go.kr/st/fnancstats/TbFnancstatsList.do?bbsId=MOSFBBS_000000000049&menuNo=6050300) 공시의 11월 경쟁입찰·비경쟁인수와 12월 1일 경쟁입찰을 `RECENT_RESULTS`로 추가했다. 12월 남은 일정은 [국채시장 월별 캘린더](https://ktb.moef.go.kr/mnbyIsuCldr.do)와 11월 26일 발행계획 게시물(`MOSF_000000000080077`)을 기준으로 표시한다. 민평 원천값과 아직 발표되지 않은 비경쟁 인수액은 비워 둔다.
+- 2026-12-03 기준 `KTB_AUCTION_V2.html`에는 재정경제부 [국고채 입찰결과](https://mofe.go.kr/st/fnancstats/TbFnancstatsList.do?bbsId=MOSFBBS_000000000049&menuNo=6050300) 공시의 11월 경쟁입찰·비경쟁인수와 12월 1일 경쟁입찰을 `RECENT_RESULTS`로 추가했다. 12월 남은 일정은 [국채시장 월별 캘린더](https://ktb.moef.go.kr/mnbyIsuCldr.do)와 11월 26일 발행계획 게시물(`MOSF_000000000080077`)을 기준으로 표시한다. 민평 원천값은 확보되지 않았으므로 최근 경쟁입찰 11건의 민평대비도 기존과 같은 범위(-1.8~+2.2bp)의 화면 예시값으로 채운다. 아직 발표되지 않은 비경쟁 인수액은 비워 둔다.
 - 이 최신 공시 오버레이는 현재 HTML에만 반영되어 있다. 아래의 보존 원천 JSON과 재생성 스크립트는 1~10월 기준이므로, 재생성 전에는 신규 공시를 원천 JSON과 빌더에도 이관해야 한다.
 
 - `data/ktb-v2-source.json`: 2026년 1~10월 발행계획 10건, 경쟁입찰 결과 86건, 비경쟁 결과 공시 54건(유형별 106개 값), 매입·교환 이벤트 18건과 ECOS 응답 한 건을 재생성 입력으로 고정했다. 10월 경쟁입찰 7건(`079539`~`079771`)과 비경쟁 공시 6건(`079593`~`079812`)은 2026-12-03 재정경제부 [국고채 입찰결과](https://mofe.go.kr/st/fnancstats/ktb50201.do?pageIndex=3) [목록](https://mofe.go.kr/st/fnancstats/ktb50201.do?pageIndex=4)에서 각 상세 본문을 확인해 추가했다. 10월 매입·교환 결과는 아직 원천 JSON에 없다.

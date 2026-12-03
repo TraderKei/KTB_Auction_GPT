@@ -689,7 +689,7 @@ const AT = {
    · pd(참여 PD수): 비경쟁 II(PD옵션)에서만 공시되는 값 → 그 외 유형은 null. 화면 블로터에서는 미표기.
    · 비경쟁은 I/II/III/IV 유형이 있으며, 특히 비경쟁 II(PD옵션)는 지표물 경쟁입찰마다 연계되어
      여러 일자에 반복 발생한다(각 일자 모두 표기). */
-/* 2026-11~12 재정경제부 입찰결과 공시. 미공시 민평대비는 null로 둔다. */
+/* 2026-11~12 재정경제부 입찰결과 공시. 민평대비는 공시값이 아닌 아래 모형으로 채운다. */
 const RECENT_RESULTS = [
   {d:"2026-11-02",code:"MOEF:MOSF_000000000079825",nm:"국고03625-2809",mat:"2Y",seq:"26-7",t:"comp",plan:18000,bid:47450,won:18000,hi:3.725,wavg:3.725,lo:3.725,par:78.4,spr:null,nc:4090,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000079825",demoFields:[]},
   {d:"2026-11-02",code:"MOEF:MOSF_000000000079869:0",nm:"국고03625-2809",mat:"2Y",seq:"—",t:"nc2",plan:null,bid:null,won:4090,hi:null,wavg:null,lo:null,par:null,spr:null,nc:4090,pd:17,src:"MOFE",source_ref:"MOEF:MOSF_000000000079869",exercise_period:"2026.11.2.(월)∼11.5.(목)",demoFields:[]},
@@ -713,6 +713,15 @@ const RECENT_RESULTS = [
   {d:"2026-11-30",code:"MOEF:MOSF_000000000080093",nm:"국고03625-2809",mat:"2Y",seq:"26-7",t:"comp",plan:2000,bid:7550,won:2000,hi:3.690,wavg:3.690,lo:3.690,par:31.8,spr:null,nc:null,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000080093",demoFields:[]},
   {d:"2026-12-01",code:"MOEF:MOSF_000000000080103",nm:"국고04500-5609",mat:"30Y",seq:"26-8",t:"comp",plan:6000,bid:16020,won:6000,hi:3.870,wavg:3.868,lo:3.830,par:9.1,spr:null,nc:null,bidTime:"10:40~11:00",src:"MOFE",source_ref:"MOEF:MOSF_000000000080103",demoFields:[]}
 ];
+/* 기존 V2 경쟁입찰과 같은 화면 예시 산식. 금투협 민평금리와 무관한 DEMO 값이다. */
+const recentCompBase = V2.results.filter(r=>r.t==="comp").length;
+RECENT_RESULTS.filter(r=>r.t==="comp").forEach((r,i)=>{
+  if(r.spr!=null || !(r.plan>0) || r.bid==null || r.hi==null || r.wavg==null) return;
+  const btc=r.bid/r.plan, tailBp=(r.hi-r.wavg)*100;
+  r.spr=+Math.max(-1.8,Math.min(2.2,
+    0.6-0.7*(btc-2.5)+0.15*tailBp+0.12*Math.sin((recentCompBase+i)*1.7))).toFixed(1);
+  r.demoFields.push("spr");
+});
 /* Bid yield ranges matched to the local competition-result table by date, name, planned amount and bids; unmatched rows stay unavailable. */
 const BID_RATE_RANGE_BY_CODE = {
   "MOEF:MOSF_000000000079539":[3.865,3.970],
@@ -1001,7 +1010,7 @@ const MAT_MONTHLY_TREND = Object.fromEntries(MATS.map(mat=>{
   const monthly=["2026-11","2026-12"].map(month=>{
     const rows=RECENT_RESULTS.filter(r=>r.t==="comp" && r.mat===mat && r.d.startsWith(month));
     const avg=fn=>{const values=rows.map(fn).filter(Number.isFinite);return values.length ? +(values.reduce((sum,value)=>sum+value,0)/values.length).toFixed(2) : null;};
-    return {btc:avg(r=>r.bid/r.plan),tail:avg(r=>r.hi!=null&&r.wavg!=null?(r.hi-r.wavg)*100:null),spr:null,score:null};
+    return {btc:avg(r=>r.bid/r.plan),tail:avg(r=>r.hi!=null&&r.wavg!=null?(r.hi-r.wavg)*100:null),spr:avg(r=>r.spr),score:null};
   });
   return [mat,Object.fromEntries(["btc","tail","spr","score"].map(key=>[key,[...base[key],...monthly.map(row=>row[key])]]))];
 }));

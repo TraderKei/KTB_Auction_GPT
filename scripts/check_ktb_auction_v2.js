@@ -21,6 +21,13 @@ const assert = require('assert');
   }),['2026-10-27','국고04500-4609',18300,4.155,43.5,3200]);
   assert(await page.evaluate(() => V2.results.filter(r=>r.t==='comp' && r.wavg==null).every(r=>r.hi==null && r.lo==null)));
   assert(await page.evaluate(() => !V2.results.some(r=>r.t==='comp' && r.nm.includes('00000-'))));
+  assert.deepEqual(await page.evaluate(() => {
+    const recent=RECENT_RESULTS.filter(r=>r.t==='comp');
+    return [recent.length,recent[0].spr,recent.at(-1).spr,
+      recent.every(r=>r.spr>=-1.8 && r.spr<=2.2 && r.demoFields.includes('spr')),
+      RECENT_RESULTS.filter(r=>r.t!=='comp').every(r=>r.spr==null)];
+  }),[11,0.6,0.5,true,true]);
+  assert(await page.evaluate(() => MAT_MONTHLY_TREND['30Y'].spr.at(-1)===0.5));
   assert.equal(await page.evaluate(() => V2.ecosMarket.rate), 4.491);
   assert((await page.evaluate(() => V2.ncbTypes.reduce((sum, row) => sum + row.amt, 0))) > 0);
   assert((await page.locator('.footnote').innerText()).includes('P2 입찰결과'));
