@@ -212,6 +212,9 @@ const assert = require('assert');
     assert.equal(chart.matches,true);
     assert.deepEqual(chart.colors,threeBondColors[0].colors);
   }
+  assert(await page.evaluate(()=>['trendBtcLegend','trendTailLegend','trendPartialLegend']
+    .every(id=>!document.getElementById(id).querySelector('.bond-color-key') &&
+      !document.getElementById(id).textContent.includes('국고'))));
   const outcomeChecks=await page.evaluate(()=>{
     const a={d:'2026-01-01',code:'a1',nm:'국고03000-2806',t:'comp',mat:'3Y',plan:100,bid:300,hi:3,wavg:3,par:0};
     const b={...a,code:'b1',nm:'국고03250-2812',plan:300,bid:600,hi:3.02,par:50};
