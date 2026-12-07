@@ -880,7 +880,9 @@
       "high_rate": "3.100",
       "wavg_rate": "3.100",
       "published_rate": null,
-      "partial_alloc_rate": "76.3"
+      "partial_alloc_rate": "76.3",
+      "bid_rate_min": 3.07,
+      "bid_rate_max": 3.155
     },
     {
       "source_ref": "MOEF:MOSF_000000000076692",
@@ -910,7 +912,9 @@
       "high_rate": "3.565",
       "wavg_rate": "3.565",
       "published_rate": null,
-      "partial_alloc_rate": "43.6"
+      "partial_alloc_rate": "43.6",
+      "bid_rate_min": 3.53,
+      "bid_rate_max": 3.6
     },
     {
       "source_ref": "MOEF:MOSF_000000000076713",
@@ -1000,7 +1004,9 @@
       "high_rate": "3.390",
       "wavg_rate": "3.390",
       "published_rate": null,
-      "partial_alloc_rate": "4.2"
+      "partial_alloc_rate": "4.2",
+      "bid_rate_min": 3.355,
+      "bid_rate_max": 3.415
     },
     {
       "source_ref": "MOEF:MOSF_000000000076887",
@@ -1060,7 +1066,9 @@
       "high_rate": "3.520",
       "wavg_rate": "3.520",
       "published_rate": null,
-      "partial_alloc_rate": "100"
+      "partial_alloc_rate": "100",
+      "bid_rate_min": 3.49,
+      "bid_rate_max": 3.55
     },
     {
       "source_ref": "MOEF:MOSF_000000000077072",
@@ -1135,7 +1143,9 @@
       "high_rate": "3.840",
       "wavg_rate": "3.840",
       "published_rate": null,
-      "partial_alloc_rate": "76.7"
+      "partial_alloc_rate": "76.7",
+      "bid_rate_min": 3.815,
+      "bid_rate_max": 3.9
     },
     {
       "source_ref": "MOEF:MOSF_000000000077296",
@@ -1300,7 +1310,9 @@
       "high_rate": "1.225",
       "wavg_rate": "1.197",
       "published_rate": null,
-      "partial_alloc_rate": "100.0"
+      "partial_alloc_rate": "100.0",
+      "bid_rate_min": 1.12,
+      "bid_rate_max": 1.46
     },
     {
       "source_ref": "MOEF:MOSF_000000000077777",
@@ -1330,7 +1342,9 @@
       "high_rate": "3.585",
       "wavg_rate": "3.583",
       "published_rate": null,
-      "partial_alloc_rate": "63.2"
+      "partial_alloc_rate": "63.2",
+      "bid_rate_min": 3.545,
+      "bid_rate_max": 3.62
     },
     {
       "source_ref": "MOEF:MOSF_000000000077792",
@@ -1375,7 +1389,9 @@
       "high_rate": "4.275",
       "wavg_rate": "4.273",
       "published_rate": null,
-      "partial_alloc_rate": "10.4"
+      "partial_alloc_rate": "10.4",
+      "bid_rate_min": 4.23,
+      "bid_rate_max": 4.305
     },
     {
       "source_ref": "MOEF:MOSF_000000000077872",
@@ -1600,7 +1616,9 @@
       "high_rate": null,
       "wavg_rate": null,
       "published_rate": "4.345",
-      "partial_alloc_rate": "60.0"
+      "partial_alloc_rate": "60.0",
+      "bid_rate_min": 3.95,
+      "bid_rate_max": 4.535
     },
     {
       "source_ref": "MOEF:MOSF_000000000078557",
@@ -1630,7 +1648,9 @@
       "high_rate": "4.165",
       "wavg_rate": "4.165",
       "published_rate": null,
-      "partial_alloc_rate": "3.2"
+      "partial_alloc_rate": "3.2",
+      "bid_rate_min": 4.13,
+      "bid_rate_max": 4.19
     },
     {
       "source_ref": "MOEF:MOSF_000000000078646",
@@ -1660,7 +1680,9 @@
       "high_rate": "3.680",
       "wavg_rate": "3.680",
       "published_rate": null,
-      "partial_alloc_rate": "75.2"
+      "partial_alloc_rate": "75.2",
+      "bid_rate_min": 3.645,
+      "bid_rate_max": 3.74
     },
     {
       "source_ref": "MOEF:MOSF_000000000078808",
@@ -1690,7 +1712,9 @@
       "high_rate": "4.505",
       "wavg_rate": "4.505",
       "published_rate": null,
-      "partial_alloc_rate": "78.7"
+      "partial_alloc_rate": "78.7",
+      "bid_rate_min": 4.475,
+      "bid_rate_max": 4.54
     },
     {
       "source_ref": "MOEF:MOSF_000000000078828",
@@ -1765,7 +1789,9 @@
       "high_rate": "4.415",
       "wavg_rate": "4.415",
       "published_rate": null,
-      "partial_alloc_rate": "100.0"
+      "partial_alloc_rate": "100.0",
+      "bid_rate_min": 4.385,
+      "bid_rate_max": 4.445
     },
     {
       "source_ref": "MOEF:MOSF_000000000079098",
@@ -1780,7 +1806,9 @@
       "high_rate": "4.135",
       "wavg_rate": "4.131",
       "published_rate": null,
-      "partial_alloc_rate": "10.4"
+      "partial_alloc_rate": "10.4",
+      "bid_rate_min": 4.095,
+      "bid_rate_max": 4.165
     },
     {
       "source_ref": "MOEF:MOSF_000000000079101",
@@ -1810,7 +1838,9 @@
       "high_rate": "4.555",
       "wavg_rate": "4.555",
       "published_rate": null,
-      "partial_alloc_rate": "100.0"
+      "partial_alloc_rate": "100.0",
+      "bid_rate_min": 4.52,
+      "bid_rate_max": 4.615
     },
     {
       "source_ref": "MOEF:MOSF_000000000079108",
@@ -1930,7 +1960,9 @@
       "high_rate": "4.275",
       "wavg_rate": "4.275",
       "published_rate": null,
-      "partial_alloc_rate": "14.9"
+      "partial_alloc_rate": "14.9",
+      "bid_rate_min": 4.24,
+      "bid_rate_max": 4.29
     },
     {
       "source_ref": "MOEF:MOSF_000000000079539",

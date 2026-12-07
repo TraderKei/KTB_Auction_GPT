@@ -13,6 +13,12 @@ const assert = require('assert');
   await page.goto(pathToFileURL(path.resolve(__dirname,'../KTB_AUCTION_V2.html')).href);
   assert.equal(await page.evaluate(() => V2.planDisclosures.length), 10);
   assert.equal(await page.evaluate(() => V2.results.filter(r => r.t === 'comp' && r.src === 'MOFE').length), 86);
+  assert(await page.evaluate(() => RESULTS.filter(r=>r.t==='comp' && !r.synthetic && !r.planned)
+    .every(r=>BID_RATE_RANGE_BY_CODE[r.code]?.length===2)));
+  assert.deepEqual(await page.evaluate(() => [
+    BID_RATE_RANGE_BY_CODE['MOEF:MOSF_000000000078543'],
+    BID_RATE_RANGE_BY_CODE['MOEF:MOSF_000000000079900']
+  ]),[[3.950,4.535],[3.615,3.695]]);
   assert.equal(await page.evaluate(() => V2.results.filter(r => r.t.startsWith('nc')).length), 106);
   assert.equal(await page.evaluate(() => V2.results.filter(r => r.synthetic).length), 0);
   assert.deepEqual(await page.evaluate(() => {
