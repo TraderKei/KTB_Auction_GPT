@@ -137,19 +137,30 @@ const assert = require('assert');
     const inspect=r=>{renderAucKPI(r);const base=previousBtcAuction(r);
       return {same:base.sameBond,date:base.auction?.d,name:base.auction?.nm,
         text:document.getElementById('spotBtcCompare').textContent,
+        newTagVisible:!document.getElementById('spotBtcNewTag').hidden,
         delta:auctionMetric(r,'btc')-auctionMetric(base.auction,'btc')};};
     return {first:inspect(first),next:inspect(next),none:previousBtcAuction(first,[first]).auction};
   });
   assert.equal(comparisonChecks.first.same,false);
   assert.equal(comparisonChecks.first.date,'2026-06-29');
   assert.equal(comparisonChecks.first.name,'국고03000-2803');
-  assert(comparisonChecks.first.text.includes('직전종목 대비'));
+  assert.equal(comparisonChecks.first.newTagVisible,true);
+  assert(comparisonChecks.first.text.startsWith('기존 종목 '));
+  assert(!comparisonChecks.first.text.includes(comparisonChecks.first.name));
+  assert(!comparisonChecks.first.text.includes(comparisonChecks.first.date));
   assert.equal(comparisonChecks.next.same,true);
   assert.equal(comparisonChecks.next.date,'2026-08-03');
-  assert(comparisonChecks.next.text.includes('직전 동일종목 입찰 대비'));
+  assert.equal(comparisonChecks.next.newTagVisible,false);
+  assert(comparisonChecks.next.text.startsWith('직전 '));
+  assert(!comparisonChecks.next.text.includes(comparisonChecks.next.name));
+  assert(!comparisonChecks.next.text.includes(comparisonChecks.next.date));
   for(const check of [comparisonChecks.first,comparisonChecks.next])
     assert(check.text.includes(`${check.delta>0?'+':''}${check.delta.toFixed(1)}%p`));
   assert.equal(comparisonChecks.none,null);
+  assert(await page.evaluate(()=>['trendBtcLegend','trendTailLegend','trendPartialLegend'].every(id=>{
+    const legend=document.getElementById(id),note=legend.querySelector('small');
+    return Math.abs(note.getBoundingClientRect().right-legend.getBoundingClientRect().right)<2;
+  })));
   const augustRoles=await page.evaluate(()=>{
     const old=RESULTS.find(r=>r.d==='2026-08-04' && r.nm==='국고03500-5603');
     const fresh=RESULTS.find(r=>r.d==='2026-08-04' && r.nm==='국고04500-5609');
