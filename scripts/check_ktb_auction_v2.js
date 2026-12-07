@@ -134,28 +134,32 @@ const assert = require('assert');
   const comparisonChecks=await page.evaluate(()=>{
     const first=RESULTS.find(r=>r.d==='2026-08-03' && r.nm==='국고03625-2809');
     const next=RESULTS.find(r=>r.d==='2026-08-31' && r.nm==='국고03625-2809' && r.t==='comp');
-    const inspect=r=>{renderAucKPI(r);const base=previousBtcAuction(r);
-      return {same:base.sameBond,date:base.auction?.d,name:base.auction?.nm,
-        text:document.getElementById('spotBtcCompare').textContent,
-        newTagVisible:!document.getElementById('spotBtcNewTag').hidden,
-        delta:auctionMetric(r,'btc')-auctionMetric(base.auction,'btc')};};
-    return {first:inspect(first),next:inspect(next),none:previousBtcAuction(first,[first]).auction};
+    const inspect=r=>{renderAucKPI(r);const base=previousMetricAuction(r);
+      const cards=[['Btc','btc',1,1,'%','%p'],['Wavg','wavg',3,100,'%','bp'],
+        ['Partial','partial',1,1,'%','%p'],['Tail','tail',1,1,'bp','bp'],['BidRange','range',1,1,'bp','bp']]
+        .map(([id,metric,digits,multiplier,displayUnit,unit])=>{
+          const value=auctionMetric(r,metric),prior=auctionMetric(base.auction,metric);
+          return {text:document.getElementById('spot'+id+'Compare').textContent,
+            newTagVisible:!document.getElementById('spot'+id+'NewTag').hidden,
+            expected:prior==null?'미공시':prior.toFixed(digits)+displayUnit,
+            delta:value==null||prior==null?null:(value-prior)*multiplier,unit};
+        });
+      return {same:base.sameBond,date:base.auction?.d,name:base.auction?.nm,cards};};
+    return {first:inspect(first),next:inspect(next),none:previousMetricAuction(first,[first]).auction};
   });
   assert.equal(comparisonChecks.first.same,false);
   assert.equal(comparisonChecks.first.date,'2026-06-29');
   assert.equal(comparisonChecks.first.name,'국고03000-2803');
-  assert.equal(comparisonChecks.first.newTagVisible,true);
-  assert(comparisonChecks.first.text.startsWith('기존 종목 '));
-  assert(!comparisonChecks.first.text.includes(comparisonChecks.first.name));
-  assert(!comparisonChecks.first.text.includes(comparisonChecks.first.date));
   assert.equal(comparisonChecks.next.same,true);
   assert.equal(comparisonChecks.next.date,'2026-08-03');
-  assert.equal(comparisonChecks.next.newTagVisible,false);
-  assert(comparisonChecks.next.text.startsWith('직전 '));
-  assert(!comparisonChecks.next.text.includes(comparisonChecks.next.name));
-  assert(!comparisonChecks.next.text.includes(comparisonChecks.next.date));
-  for(const check of [comparisonChecks.first,comparisonChecks.next])
-    assert(check.text.includes(`${check.delta>0?'+':''}${check.delta.toFixed(1)}%p`));
+  for(const [check,prefix,tag] of [[comparisonChecks.first,'기존 종목 ',true],
+    [comparisonChecks.next,'직전 ',false]]) for(const card of check.cards){
+    assert.equal(card.newTagVisible,tag);
+    assert(card.text.startsWith(prefix+card.expected));
+    assert(!card.text.includes(check.name));
+    assert(!card.text.includes(check.date));
+    if(card.delta!=null) assert(card.text.includes(`${card.delta>0?'+':''}${card.delta.toFixed(1)}${card.unit}`));
+  }
   assert.equal(comparisonChecks.none,null);
   assert(await page.evaluate(()=>['trendBtcLegend','trendTailLegend','trendPartialLegend'].every(id=>{
     const legend=document.getElementById(id),note=legend.querySelector('small');
