@@ -134,8 +134,7 @@ body.dark #scr-auc .trend-label{color:#e6e6e6}
 #scr-auc .trend-key{display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:6px; color:var(--tx-mut); font-size:10px}
 #scr-auc .trend-key i{display:inline-block; width:22px; height:0; margin-right:4px; border-top:2px solid #43a6c1; vertical-align:middle}
 #scr-auc .trend-key i.avg{border-top:2px dashed #ed6d1e}
-#scr-auc .trend-key .new-point{color:#9874cc}
-#scr-auc .trend-key .old-point{color:#d29455}
+#scr-auc .trend-key .new-point,#scr-auc .trend-key .old-point{color:var(--tx-mut)}
 #scr-auc .trend-key small{font-size:9px; color:var(--tx-dim)}
 #scr-auc .trend-key[hidden],#scr-auc .trend-key small[hidden]{display:none}
 @media(max-width:1500px){#scr-auc .spot-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
@@ -1438,20 +1437,26 @@ function renderAuctionOutcomeTrend(days,averages,selected,metric){
     auction:member.auction,role:member.role,dayIndex:index});
   const markers={pointRadius:ctx=>ctx.raw?.auction===selected?7:4,pointHoverRadius:8,
     pointBorderWidth:ctx=>ctx.raw?.auction===selected?2:1.5};
-  const keys=[...new Set(days.flatMap(day=>day.members.map(({auction})=>trendBondKey(auction))))].sort();
-  const roleColors={new:"#9874cc",old:"#d29455"};
-  const otherColors=["#43a6c1","#84b0dd","#588a63","#fd3c46"];
+  // 이력 등장 순서로 종목에 색을 부여한다. 신규→기존으로 역할이 바뀌어도 같은 색이다.
+  const keys=[...new Set(days.flatMap(day=>day.members.map(({auction})=>trendBondKey(auction))))];
+  const bondColors=["#d29455","#9874cc","#43a6c1","#84b0dd","#588a63","#fd3c46"];
+  const legend=document.getElementById(prefix+"Legend");
+  legend.querySelectorAll(".bond-color-key").forEach(node=>node.remove());
+  keys.forEach((key,index)=>{
+    const item=document.createElement("span");item.className="bond-color-key";
+    const swatch=document.createElement("i");swatch.style.borderTopColor=bondColors[index%bondColors.length];
+    item.append(swatch,document.createTextNode(key));legend.insertBefore(item,legend.querySelector("small"));
+  });
   const datasets=keys.map((key,index)=>({label:key,bondKey:key,
-    borderColor:roleColors[days.flatMap(day=>day.members).filter(({auction,role})=>
-      trendBondKey(auction)===key && role!=="individual").at(-1)?.role] || otherColors[index%otherColors.length],
+    borderColor:bondColors[index%bondColors.length],
     borderWidth:1.5,
     data:days.map((day,dayIndex)=>{
       const member=day.members.find(({auction})=>trendBondKey(auction)===key);
       return member?point(member,dayIndex):{x:labels[dayIndex],y:null,dayIndex};
     }),...markers,
     pointStyle:ctx=>ctx.raw?.role==="new"?"triangle":"circle",
-    pointBackgroundColor:ctx=>ctx.raw?.role==="old"?"transparent":ctx.raw?.role==="new"?roleColors.new:ctx.dataset.borderColor,
-    pointBorderColor:ctx=>roleColors[ctx.raw?.role] || (ctx.raw?.auction===selected?uiColor("--tx"):ctx.dataset.borderColor)}));
+    pointBackgroundColor:ctx=>ctx.raw?.role==="old"?"transparent":ctx.dataset.borderColor,
+    pointBorderColor:ctx=>ctx.dataset.borderColor}));
   kpiTrendRefs[id]=new Chart(el,{type:"line",data:{labels,datasets:datasets.map(ds=>({
     tension:0,fill:false,spanGaps:false,clip:8,...ds}))},options:{
     responsive:false,maintainAspectRatio:false,interaction:{mode:"nearest",intersect:false},

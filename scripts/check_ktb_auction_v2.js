@@ -188,8 +188,29 @@ const assert = require('assert');
       inspect('2026-08-04','국고03500-5603','국고04500-5609')];
   });
   for(const date of rolloverColors) for(const chart of date){
-    assert.deepEqual(chart[0],['#d29455','transparent','#d29455']);
-    assert.deepEqual(chart[1],['#9874cc','#9874cc','#9874cc']);
+    assert.equal(chart[0][1],'transparent');
+    assert.equal(chart[0][0],chart[0][2]);
+    assert.equal(chart[1][0],chart[1][1]);
+    assert.equal(chart[1][0],chart[1][2]);
+    assert.notEqual(chart[0][0],chart[1][0]);
+  }
+  const threeBondColors=await page.evaluate(()=>{
+    renderAucKPI(RESULTS.find(r=>r.d==='2026-08-03' && r.nm==='국고03625-2809'));
+    return ['spk2','spk3','spk4'].map(id=>{
+      const series=kpiTrendRefs[id].data.datasets;
+      return {colors:series.map(ds=>ds.borderColor),keys:series.map(ds=>ds.bondKey),
+        matches:series.every(ds=>ds.data.filter(p=>p.auction).every(raw=>{
+          const ctx={raw,dataset:ds};
+          return ds.pointBorderColor(ctx)===ds.borderColor &&
+            ds.pointBackgroundColor(ctx)===(raw.role==='old'?'transparent':ds.borderColor);
+        }))};
+    });
+  });
+  for(const chart of threeBondColors){
+    assert.equal(chart.keys.length,3);
+    assert.equal(new Set(chart.colors).size,3);
+    assert.equal(chart.matches,true);
+    assert.deepEqual(chart.colors,threeBondColors[0].colors);
   }
   const outcomeChecks=await page.evaluate(()=>{
     const a={d:'2026-01-01',code:'a1',nm:'국고03000-2806',t:'comp',mat:'3Y',plan:100,bid:300,hi:3,wavg:3,par:0};
