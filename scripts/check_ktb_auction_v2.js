@@ -61,13 +61,9 @@ const assert = require('assert');
     const missing=bidToCoverByDate(a,[a,{...b,bid:null}]).at(-1).value;
     const excluded=bidToCoverByDate(a,[a,{...b,t:'nc2'},{...b,d:'2026-01-02'},
       {...b,synthetic:true},{...b,planned:true}]).at(-1).value;
-    const averages=priorSixDateAverages([100,200,300,400,500,600,999,700].map(value=>({value})));
-    const missingAverage=priorSixDateAverages([100,null,300,400,500,600,700].map(value=>({value}))).at(-1);
     return {sameDate:JSON.stringify(days)===JSON.stringify(bidToCoverByDate(old)),
       date:day.d,count:day.members.length,value:day.value,
-      roles:day.members.map(x=>[x.auction.nm,x.role]),weighted,missing,excluded,
-      firstSixEmpty:averages.slice(0,6).every(x=>x==null),sixAverage:averages[6],
-      nextAverage:averages[7],missingAverage};
+      roles:day.members.map(x=>[x.auction.nm,x.role]),weighted,missing,excluded};
   });
   assert.equal(dailyChecks.sameDate,true);
   assert.equal(dailyChecks.date,'2026-11-09');
@@ -77,10 +73,6 @@ const assert = require('assert');
   assert.equal(dailyChecks.weighted,225);
   assert.equal(dailyChecks.missing,null);
   assert.equal(dailyChecks.excluded,300);
-  assert.equal(dailyChecks.firstSixEmpty,true);
-  assert.equal(dailyChecks.sixAverage,350);
-  assert.equal(dailyChecks.nextAverage,2999/6);
-  assert.equal(dailyChecks.missingAverage,null);
   // Click each bond on the same date: all series are identical, while the selected point and Spot change.
   const rolloverCharts=[];
   for(const code of ['MOEF:MOSF_000000000079900','MOEF:MOSF_000000000079902']){
@@ -91,7 +83,7 @@ const assert = require('assert');
       const selectedSeries=datasets.find(ds=>ds.bondKey===trendBondKey(selectedAuction));
       const selectedPoint=selectedSeries.data.find(p=>p.auction===selectedAuction);
       return {labels:chart.data.labels,btcPoints:datasets.filter(ds=>ds.bondKey).map(ds=>({key:ds.bondKey,points:ds.data.map(p=>p.y)})),
-        average:datasets.find(ds=>ds.label==='직전 6개 입찰일 합산 평균').data,
+        noAverage:datasets.every(ds=>ds.bondKey),
         spot:document.getElementById('spotBtc').textContent,meta:document.getElementById('trendBtcMeta').textContent,
         selectedStyle:selectedSeries.pointStyle({raw:selectedPoint}),selectedRadius:selectedSeries.pointRadius({raw:selectedPoint}),
         tooltip:chart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:datasets[0].data.length-1,raw:datasets[0].data.at(-1)}]),
@@ -102,7 +94,7 @@ const assert = require('assert');
     }));
   }
   assert.deepEqual(rolloverCharts[0].btcPoints,rolloverCharts[1].btcPoints);
-  assert.deepEqual(rolloverCharts[0].average,rolloverCharts[1].average);
+  assert(rolloverCharts.every(x=>x.noAverage));
   assert.equal(rolloverCharts[0].spot,'321.3 %');
   assert.equal(rolloverCharts[1].spot,'303.0 %');
   assert.deepEqual(rolloverCharts.map(x=>x.selectedStyle),['triangle','circle']);
@@ -119,8 +111,7 @@ const assert = require('assert');
     renderAucKPI(result);
     const days=bidToCoverByDate(result), chart=kpiTrendRefs.spk2;
     return {total:days.length,labels:chart.data.labels,expected:days.slice(-12).map(day=>day.d.slice(2)),
-      lastAverage:chart.data.datasets.find(ds=>ds.label==='직전 6개 입찰일 합산 평균').data.at(-1),
-      expectedAverage:days.slice(-7,-1).reduce((sum,day)=>sum+day.value,0)/6,
+      noAverage:chart.data.datasets.every(ds=>ds.bondKey),
       tailLabels:kpiTrendRefs.spk3.data.labels,partialLabels:kpiTrendRefs.spk4.data.labels,
       tailSeriesOnly:kpiTrendRefs.spk3.data.datasets.every(ds=>ds.bondKey && ds.spanGaps===false),
       btcSeriesOnly:chart.data.datasets.filter(ds=>ds.bondKey).every(ds=>ds.spanGaps===false),
@@ -132,7 +123,7 @@ const assert = require('assert');
   assert.equal(windowCheck.labels.length,12);
   assert.equal(new Set(windowCheck.labels).size,12);
   assert.deepEqual(windowCheck.labels,windowCheck.expected);
-  assert(Math.abs(windowCheck.lastAverage-windowCheck.expectedAverage)<1e-9);
+  assert.equal(windowCheck.noAverage,true);
   assert.deepEqual(windowCheck.tailLabels,windowCheck.expected);
   assert.deepEqual(windowCheck.partialLabels,windowCheck.expected);
   assert.equal(windowCheck.tailSeriesOnly,true);
@@ -140,6 +131,25 @@ const assert = require('assert');
   assert.equal(windowCheck.btcScaleUnbounded,true);
   assert.deepEqual(windowCheck.partialScale,[0,100]);
   assert.equal(windowCheck.separateBonds,true);
+  const comparisonChecks=await page.evaluate(()=>{
+    const first=RESULTS.find(r=>r.d==='2026-08-03' && r.nm==='국고03625-2809');
+    const next=RESULTS.find(r=>r.d==='2026-08-31' && r.nm==='국고03625-2809' && r.t==='comp');
+    const inspect=r=>{renderAucKPI(r);const base=previousBtcAuction(r);
+      return {same:base.sameBond,date:base.auction?.d,name:base.auction?.nm,
+        text:document.getElementById('spotBtcCompare').textContent,
+        delta:auctionMetric(r,'btc')-auctionMetric(base.auction,'btc')};};
+    return {first:inspect(first),next:inspect(next),none:previousBtcAuction(first,[first]).auction};
+  });
+  assert.equal(comparisonChecks.first.same,false);
+  assert.equal(comparisonChecks.first.date,'2026-06-29');
+  assert.equal(comparisonChecks.first.name,'국고03000-2803');
+  assert(comparisonChecks.first.text.includes('직전종목 대비'));
+  assert.equal(comparisonChecks.next.same,true);
+  assert.equal(comparisonChecks.next.date,'2026-08-03');
+  assert(comparisonChecks.next.text.includes('직전 동일종목 입찰 대비'));
+  for(const check of [comparisonChecks.first,comparisonChecks.next])
+    assert(check.text.includes(`${check.delta>0?'+':''}${check.delta.toFixed(1)}%p`));
+  assert.equal(comparisonChecks.none,null);
   const augustRoles=await page.evaluate(()=>{
     const old=RESULTS.find(r=>r.d==='2026-08-04' && r.nm==='국고03500-5603');
     const fresh=RESULTS.find(r=>r.d==='2026-08-04' && r.nm==='국고04500-5609');
@@ -223,7 +233,7 @@ const assert = require('assert');
   assert.equal(outcomeChecks.noGapBridging,true);
   assert.equal(outcomeChecks.emptyCleared,true);
   assert.deepEqual(errors, []);
-  console.log('V2 browser check passed: 6 tabs, 86 official results, 106 noncompetitive rows; per-bond BTC/tail/partial series, BTC prior-six-date average, August 4 roles and missing values; no JavaScript errors');
+  console.log('V2 browser check passed: 6 tabs, 86 official results, 106 noncompetitive rows; per-bond BTC/tail/partial series, BTC previous-auction comparison, August 4 roles and missing values; no JavaScript errors');
   } finally {
     await browser.close();
   }

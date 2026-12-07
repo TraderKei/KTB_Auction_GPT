@@ -585,7 +585,7 @@ table.blot .stick-2{max-width:none;overflow:visible;white-space:normal;min-width
       <div class="spot-section">
       <div class="spot-section-head"><strong>주요 입찰 결과</strong><span class="spot-result-context" id="spotResultContext" aria-live="polite">—</span></div>
       <div class="spot-grid" aria-label="선택 입찰 Spot 지표">
-        <div class="spot-card"><div class="spot-head"><div class="spot-label">응찰률</div><button type="button" class="spot-info" aria-label="응찰률 설명" aria-describedby="spotBtcHelp">!<span class="spot-tooltip" id="spotBtcHelp" role="tooltip">선택 종목의 응찰액 ÷ 발행예정액 × 100. 직전 동일 만기 6개 입찰일의 합산 응찰률 평균과 비교합니다.</span></button></div><div class="spot-value" id="spotBtc" data-field="auc.bid_to_cover" data-source="DERIVED">—</div><div class="spot-sub" id="spotBtcCompare">직전 6개 입찰일 합산 평균 —</div></div>
+        <div class="spot-card"><div class="spot-head"><div class="spot-label">응찰률</div><button type="button" class="spot-info" aria-label="응찰률 설명" aria-describedby="spotBtcHelp">!<span class="spot-tooltip" id="spotBtcHelp" role="tooltip">선택 종목의 응찰액 ÷ 발행예정액 × 100. 직전 동일 종목 입찰과 비교합니다. 이전 입찰이 없는 신규 종목은 직전 입찰일의 종목과 비교하며 비교 대상을 명시합니다.</span></button></div><div class="spot-value" id="spotBtc" data-field="auc.bid_to_cover" data-source="DERIVED">—</div><div class="spot-sub" id="spotBtcCompare">직전 입찰 비교값 없음</div></div>
         <div class="spot-card"><div class="spot-head"><div class="spot-label">가중평균낙찰금리</div><button type="button" class="spot-info" aria-label="가중평균낙찰금리 설명" aria-describedby="spotWavgHelp">!<span class="spot-tooltip" id="spotWavgHelp" role="tooltip">낙찰 금리의 가중평균입니다. 직전 동일 만기 경쟁입찰과의 차이를 bp로 표시합니다.</span></button></div><div class="spot-value" id="spotWavg" data-field="auc.wavg_rate" data-source="MOEF_KTB">—</div><div class="spot-sub" id="spotWavgCompare">직전 동일 만기 —</div></div>
         <div class="spot-card"><div class="spot-head"><div class="spot-label">부분낙찰률</div><button type="button" class="spot-info" aria-label="부분낙찰률 설명" aria-describedby="spotPartialHelp">!<span class="spot-tooltip" id="spotPartialHelp" role="tooltip">공시된 부분낙찰률입니다. 직전 동일 만기 경쟁입찰과의 차이를 %p로 표시합니다.</span></button></div><div class="spot-value" id="spotPartial" data-field="auc.partial_alloc_rate" data-source="MOEF_KTB">—</div><div class="spot-sub" id="spotPartialCompare">직전 동일 만기 —</div></div>
         <div class="spot-card"><div class="spot-head"><div class="spot-label">테일</div><button type="button" class="spot-info" aria-label="테일 설명" aria-describedby="spotTailHelp">!<span class="spot-tooltip" id="spotTailHelp" role="tooltip">최고낙찰금리 − 가중평균낙찰금리. 직전 동일 만기 경쟁입찰과의 차이를 bp로 표시합니다.</span></button></div><div class="spot-value" id="spotTail" data-field="auc.tail" data-source="DERIVED">—</div><div class="spot-sub" id="spotTailCompare">직전 동일 만기 —</div></div>
@@ -593,7 +593,7 @@ table.blot .stick-2{max-width:none;overflow:visible;white-space:normal;min-width
       </div>
       </div>
       <div class="trend-grid" aria-label="동일 만기 최근 12개 입찰일 추이">
-        <div class="trend-card"><div class="trend-label">응찰률 추이</div><div class="trend-sub" id="trendBtcMeta">동일 만기 최근 12개 입찰일</div><canvas id="spk2" width="288" height="184" aria-label="종목별 응찰률, 동일 종목 연결 및 직전 6개 입찰일 합산 평균"></canvas><div class="trend-key" id="trendBtcLegend"><span><i class="avg"></i>직전 6개 입찰일 합산 평균</span><span class="new-point">▲ 신규 종목</span><span class="old-point">○ 기존 종목</span><small>선은 동일 종목만 연결 · 평균은 이전 6개 입찰일 확보 시 표시</small></div></div>
+        <div class="trend-card"><div class="trend-label">응찰률 추이</div><div class="trend-sub" id="trendBtcMeta">동일 만기 최근 12개 입찰일</div><canvas id="spk2" width="288" height="184" aria-label="종목별 응찰률, 동일 종목끼리만 연결"></canvas><div class="trend-key" id="trendBtcLegend"><span class="new-point">▲ 신규 종목</span><span class="old-point">○ 기존 종목</span><small>선은 동일 종목만 연결 · 종목별 응찰률 (%)</small></div></div>
         <div class="trend-card"><div class="trend-label">테일 추이</div><div class="trend-sub" id="trendTailMeta">동일 만기 최근 12개 입찰일</div><canvas id="spk3" width="288" height="184" aria-label="종목별 테일, 동일 종목끼리만 연결"></canvas><div class="trend-key" id="trendTailLegend"><span class="new-point">▲ 신규 종목</span><span class="old-point">○ 기존 종목</span><small>선은 동일 종목만 연결 · 미공시값은 공란</small></div></div>
         <div class="trend-card"><div class="trend-label">부분낙찰률 추이</div><div class="trend-sub" id="trendPartialMeta">동일 만기 최근 12개 입찰일</div><canvas id="spk4" width="288" height="184" aria-label="최근 12개 입찰일의 종목별 부분낙찰률, 동일 종목끼리만 연결"></canvas><div class="trend-key" id="trendPartialLegend"><span class="new-point">▲ 신규 종목</span><span class="old-point">○ 기존 종목</span><small>선은 동일 종목만 연결 · 종목별 공시값 (%)</small></div></div>
       </div>
@@ -1295,15 +1295,16 @@ function bidToCoverByDate(r, records=RESULTS){
       members:members.map((auction,i)=>({auction,role:paired ? (i===0?"old":"new") : "individual"}))};
   });
 }
-function priorSixDateAverages(days){
-  return days.map((_,index)=>{
-    const prior=days.slice(Math.max(0,index-6),index);
-    return prior.length===6 && prior.every(day=>Number.isFinite(day.value)) ?
-      prior.reduce((sum,day)=>sum+day.value,0)/6 : null;
-  });
-}
 // 공시 ID는 회차마다 바뀌므로 검증된 원천 종목명으로 같은 종목을 연결한다.
 const trendBondKey=auction=>String(auction.nm || auction.code).replace(/\([^)]*\)$/,"").replace(/\s+/g,"");
+function previousBtcAuction(result,records=RESULTS){
+  if(!result) return {auction:null,sameBond:false};
+  const earlier=records.filter(x=>x.t==="comp" && !x.planned && !x.synthetic &&
+    x.mat===result.mat && x.d<result.d).sort((a,b)=>a.d.localeCompare(b.d) ||
+      (a.nm.match(/-(\d{4})/)?.[1] || "").localeCompare(b.nm.match(/-(\d{4})/)?.[1] || ""));
+  const same=earlier.filter(x=>trendBondKey(x)===trendBondKey(result)).at(-1);
+  return {auction:same || earlier.at(-1) || null,sameBond:Boolean(same)};
+}
 const signedChange=(value,digits,unit)=>`${value>0?"+":""}${value.toFixed(digits)}${unit}`;
 
 /* P1/P2에서 공통으로 선택한 입찰. */
@@ -1343,8 +1344,8 @@ function renderAucKPI(r){
   const btc=auctionMetric(current,"btc"), wavg=auctionMetric(current,"wavg");
   const partial=auctionMetric(current,"partial"), tail=auctionMetric(current,"tail");
   const range=auctionMetric(current,"range");
-  const btcDays=bidToCoverByDate(result), btcAverages=priorSixDateAverages(btcDays);
-  const btcAvg=btcAverages.at(-1) ?? null, rangeAvg=priorSixAverage(prior,"range");
+  const btcDays=bidToCoverByDate(result), btcPrevious=previousBtcAuction(result);
+  const priorBtc=auctionMetric(btcPrevious.auction,"btc"), rangeAvg=priorSixAverage(prior,"range");
   const priorWavg=auctionMetric(latestPrior,"wavg"), priorPartial=auctionMetric(latestPrior,"partial");
   const priorTail=auctionMetric(latestPrior,"tail");
   const direction=value=>value>0 ? "up" : value<0 ? "down" : "";
@@ -1362,7 +1363,7 @@ function renderAucKPI(r){
     change.textContent=` · ${signedChange(delta,digits,unit)}`;
     el.appendChild(change);
   };
-  const btcDelta=btc!=null && btcAvg!=null ? btc-btcAvg : null;
+  const btcDelta=btc!=null && priorBtc!=null ? btc-priorBtc : null;
   const wavgDelta=wavg!=null && priorWavg!=null ? (wavg-priorWavg)*100 : null;
   const partialDelta=partial!=null && priorPartial!=null ? partial-priorPartial : null;
   const tailDelta=tail!=null && priorTail!=null ? tail-priorTail : null;
@@ -1372,13 +1373,16 @@ function renderAucKPI(r){
   spot("spotPartial",partial,1,"%",partialDelta);
   spot("spotTail",tail,1,"bp",tailDelta);
   spot("spotBidRange",range,1,"bp",rangeDelta);
-  comparison("spotBtcCompare",btcAvg==null ? "직전 6개 입찰일 합산 평균 —" : `직전 6개 입찰일 합산 평균 ${btcAvg.toFixed(1)}%`,btcDelta,1,"%p");
+  const btcBase=btcPrevious.auction;
+  comparison("spotBtcCompare",btcBase ?
+    `${btcPrevious.sameBond?'직전 동일종목 입찰 대비':'직전종목 대비'} · ${btcBase.nm} · ${btcBase.d} · ${priorBtc==null?'미공시':priorBtc.toFixed(1)+'%'}` :
+    "직전 입찰 비교값 없음",btcDelta,1,"%p");
   comparison("spotWavgCompare",priorWavg==null ? "직전 동일 만기 —" : `직전 ${priorWavg.toFixed(3)}%`,wavgDelta,1,"bp");
   comparison("spotPartialCompare",priorPartial==null ? "직전 동일 만기 —" : `직전 ${priorPartial.toFixed(1)}%`,partialDelta,1,"%p");
   comparison("spotTailCompare",priorTail==null ? "직전 동일 만기 —" : `직전 ${priorTail.toFixed(1)}bp`,tailDelta,1,"bp");
   comparison("spotBidRangeCompare",rangeAvg==null ? "직전 6회 평균 —" : `직전 6회 평균 ${rangeAvg.toFixed(1)}bp`,rangeDelta,1,"bp");
   const recentDays=btcDays.slice(-12);
-  renderAuctionOutcomeTrend(recentDays,btcAverages.slice(-12),result,"btc");
+  renderAuctionOutcomeTrend(recentDays,[],result,"btc");
   renderAuctionOutcomeTrend(recentDays,[],result,"tail");
   renderAuctionOutcomeTrend(recentDays,[],result,"partial");
   requestAnimationFrame(fitTerminalCharts);
@@ -1448,8 +1452,6 @@ function renderAuctionOutcomeTrend(days,averages,selected,metric){
     pointStyle:ctx=>ctx.raw?.role==="new"?"triangle":"circle",
     pointBackgroundColor:ctx=>ctx.raw?.role==="old"?"transparent":ctx.raw?.role==="new"?roleColors.new:ctx.dataset.borderColor,
     pointBorderColor:ctx=>roleColors[ctx.raw?.role] || (ctx.raw?.auction===selected?uiColor("--tx"):ctx.dataset.borderColor)}));
-  if(btc) datasets.push({label:"직전 6개 입찰일 합산 평균",data:averages,borderColor:"#ed6d1e",
-    borderDash:[5,4],pointRadius:0,borderWidth:1.5,order:1});
   kpiTrendRefs[id]=new Chart(el,{type:"line",data:{labels,datasets:datasets.map(ds=>({
     tension:0,fill:false,spanGaps:false,clip:8,...ds}))},options:{
     responsive:false,maintainAspectRatio:false,interaction:{mode:"nearest",intersect:false},
