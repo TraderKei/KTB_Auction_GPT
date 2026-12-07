@@ -209,7 +209,7 @@ const assert = require('assert');
       inspect('2026-08-04','국고03500-5603','국고04500-5609')];
   });
   for(const date of rolloverColors) for(const chart of date){
-    assert.equal(chart[0][1],'transparent');
+    assert.notEqual(chart[0][1],'transparent');
     assert.equal(chart[0][0],chart[0][2]);
     assert.equal(chart[1][0],chart[1][1]);
     assert.equal(chart[1][0],chart[1][2]);
@@ -223,7 +223,7 @@ const assert = require('assert');
         matches:series.every(ds=>ds.data.filter(p=>p.auction).every(raw=>{
           const ctx={raw,dataset:ds};
           return ds.pointBorderColor(ctx)===ds.borderColor &&
-            ds.pointBackgroundColor(ctx)===(raw.role==='old'?'transparent':ds.borderColor);
+            ds.pointBackgroundColor(ctx)===(raw.role==='old'?uiColor('--panel'):ds.borderColor);
         }))};
     });
   });
@@ -233,6 +233,9 @@ const assert = require('assert');
     assert.equal(chart.matches,true);
     assert.deepEqual(chart.colors,threeBondColors[0].colors);
   }
+  assert(await page.evaluate(()=>[...document.querySelectorAll('#scr-auc .spot-new-tag')]
+    .length===5 && [...document.querySelectorAll('#scr-auc .spot-new-tag')]
+    .every(tag=>tag.textContent==='신규종목')));
   assert(await page.evaluate(()=>['trendBtcLegend','trendTailLegend','trendPartialLegend']
     .every(id=>!document.getElementById(id).querySelector('.bond-color-key') &&
       !document.getElementById(id).textContent.includes('국고'))));
