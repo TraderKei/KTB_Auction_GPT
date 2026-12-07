@@ -49,6 +49,74 @@ const assert = require('assert');
   assert(await page.evaluate(() => [...document.querySelectorAll('#blotBody td[data-source="DEMO"]')]
     .every(cell=>cell.dataset.field==='auc.spread_vs_mts')));
   assert((await page.locator('#blotBody').innerText()).includes('18,300'));
+  // Rollover dates use amount-weighted daily rates, with one observation per date.
+  const dailyChecks=await page.evaluate(()=>{
+    const old=RESULTS.find(r=>r.code==='MOEF:MOSF_000000000079902');
+    const fresh=RESULTS.find(r=>r.code==='MOEF:MOSF_000000000079900');
+    const days=bidToCoverByDate(fresh), day=days.at(-1);
+    const sample=(code,nm,plan,bid,d='2026-01-01')=>({code,nm,plan,bid,d,t:'comp',mat:'3Y'});
+    const a=sample('a','국고03000-2806',100,300);
+    const b=sample('b','국고03250-2812',300,600);
+    const weighted=bidToCoverByDate(a,[a,b]).at(-1).value;
+    const missing=bidToCoverByDate(a,[a,{...b,bid:null}]).at(-1).value;
+    const excluded=bidToCoverByDate(a,[a,{...b,t:'nc2'},{...b,d:'2026-01-02'},
+      {...b,synthetic:true},{...b,planned:true}]).at(-1).value;
+    const averages=bidToCoverChartAverage([100,200,300,400,500,600,999,700].map(value=>({value})));
+    const missingAverage=bidToCoverChartAverage([100,null,300,400,500,600,700].map(value=>({value}))).at(-1);
+    return {sameDate:JSON.stringify(days)===JSON.stringify(bidToCoverByDate(old)),
+      date:day.d,count:day.members.length,value:day.value,
+      roles:day.members.map(x=>[x.auction.nm,x.role]),weighted,missing,excluded,
+      firstSixEmpty:averages.slice(0,6).every(x=>x==null),sixAverage:averages[6],
+      nextAverage:averages[7],missingAverage};
+  });
+  assert.equal(dailyChecks.sameDate,true);
+  assert.equal(dailyChecks.date,'2026-11-09');
+  assert.equal(dailyChecks.count,2);
+  assert(Math.abs(dailyChecks.value-68670/22000*100)<1e-9);
+  assert.deepEqual(dailyChecks.roles,[['국고03500-2906','old'],['국고03625-2912','new']]);
+  assert.equal(dailyChecks.weighted,225);
+  assert.equal(dailyChecks.missing,null);
+  assert.equal(dailyChecks.excluded,300);
+  assert.equal(dailyChecks.firstSixEmpty,true);
+  assert.equal(dailyChecks.sixAverage,350);
+  assert.equal(dailyChecks.nextAverage,2999/6);
+  assert.equal(dailyChecks.missingAverage,null);
+  // Click each bond on the same date: the line is identical, the selected dot and Spot change.
+  const rolloverCharts=[];
+  for(const code of ['MOEF:MOSF_000000000079900','MOEF:MOSF_000000000079902']){
+    const index=await page.evaluate(code=>RESULTS.findIndex(r=>r.code===code),code);
+    await page.locator(`#blotBody tr[data-ridx="${index}"]`).click();
+    rolloverCharts.push(await page.evaluate(()=>{
+      const chart=kpiTrendRefs.spk2, datasets=chart.data.datasets;
+      const ctx={raw:datasets.find(ds=>ds.label===(selectedAuction.seq==='26-12'?'신규 종목':'기존 종목')).data.at(-1)};
+      return {labels:chart.data.labels,line:datasets[0].data,average:datasets[1].data,
+        spot:document.getElementById('spotBtc').textContent,meta:document.getElementById('trendBtcMeta').textContent,
+        styles:datasets.slice(2,4).map(ds=>ds.pointStyle),
+        selectedRadius:datasets[2].pointRadius(ctx),
+        tooltip:chart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:datasets[0].data.length-1,raw:0}])};
+    }));
+  }
+  assert.deepEqual(rolloverCharts[0].line,rolloverCharts[1].line);
+  assert.deepEqual(rolloverCharts[0].average,rolloverCharts[1].average);
+  assert.equal(rolloverCharts[0].spot,'321.3 %');
+  assert.equal(rolloverCharts[1].spot,'303.0 %');
+  assert.deepEqual(rolloverCharts[0].styles,['triangle','circle']);
+  assert.equal(rolloverCharts[0].selectedRadius,7);
+  assert(rolloverCharts[0].tooltip.join(' ').includes('312.1%'));
+  assert(rolloverCharts[0].meta.includes('개 입찰일'));
+  const windowCheck=await page.evaluate(()=>{
+    const result=RESULTS.filter(r=>r.mat==='2Y' && r.t==='comp').at(-1);
+    renderAucKPI(result);
+    const days=bidToCoverByDate(result), chart=kpiTrendRefs.spk2;
+    return {total:days.length,labels:chart.data.labels,expected:days.slice(-12).map(day=>day.d.slice(2)),
+      lastAverage:chart.data.datasets[1].data.at(-1),
+      expectedAverage:days.slice(-7,-1).reduce((sum,day)=>sum+day.value,0)/6};
+  });
+  assert(windowCheck.total>=12);
+  assert.equal(windowCheck.labels.length,12);
+  assert.equal(new Set(windowCheck.labels).size,12);
+  assert.deepEqual(windowCheck.labels,windowCheck.expected);
+  assert(Math.abs(windowCheck.lastAverage-windowCheck.expectedAverage)<1e-9);
   assert.deepEqual(errors, []);
   console.log('V2 browser check passed: 6 tabs, 86 official results, 106 noncompetitive rows, no synthetic auction results, no JavaScript errors');
   } finally {
