@@ -81,34 +81,36 @@ const assert = require('assert');
   assert.equal(dailyChecks.sixAverage,350);
   assert.equal(dailyChecks.nextAverage,2999/6);
   assert.equal(dailyChecks.missingAverage,null);
-  // Click each bond on the same date: the line is identical, the selected dot and Spot change.
+  // Click each bond on the same date: all series are identical, while the selected point and Spot change.
   const rolloverCharts=[];
   for(const code of ['MOEF:MOSF_000000000079900','MOEF:MOSF_000000000079902']){
     const index=await page.evaluate(code=>RESULTS.findIndex(r=>r.code===code),code);
     await page.locator(`#blotBody tr[data-ridx="${index}"]`).click();
     rolloverCharts.push(await page.evaluate(()=>{
       const chart=kpiTrendRefs.spk2, datasets=chart.data.datasets;
-      const ctx={raw:datasets.find(ds=>ds.label===(selectedAuction.seq==='26-12'?'신규 종목':'기존 종목')).data.at(-1)};
-      return {labels:chart.data.labels,line:datasets[0].data,average:datasets[1].data,
+      const selectedSeries=datasets.find(ds=>ds.bondKey===trendBondKey(selectedAuction));
+      const selectedPoint=selectedSeries.data.find(p=>p.auction===selectedAuction);
+      return {labels:chart.data.labels,btcPoints:datasets.filter(ds=>ds.bondKey).map(ds=>({key:ds.bondKey,points:ds.data.map(p=>p.y)})),
+        average:datasets.find(ds=>ds.label==='직전 6개 입찰일 합산 평균').data,
         spot:document.getElementById('spotBtc').textContent,meta:document.getElementById('trendBtcMeta').textContent,
-        styles:datasets.slice(2,4).map(ds=>ds.pointStyle),
-        selectedRadius:datasets[2].pointRadius(ctx),
-        tooltip:chart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:datasets[0].data.length-1,raw:0}]),
-        tailLine:kpiTrendRefs.spk3.data.datasets[0].data,tailAverage:kpiTrendRefs.spk3.data.datasets[1].data,
+        selectedStyle:selectedSeries.pointStyle({raw:selectedPoint}),selectedRadius:selectedSeries.pointRadius({raw:selectedPoint}),
+        tooltip:chart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:datasets[0].data.length-1,raw:datasets[0].data.at(-1)}]),
+        tailPoints:kpiTrendRefs.spk3.data.datasets.map(ds=>({key:ds.bondKey,points:ds.data.map(p=>p.y)})),
+        tailHasAverage:kpiTrendRefs.spk3.data.datasets.some(ds=>ds.label.includes('평균')),
         partialPoints:kpiTrendRefs.spk4.data.datasets.map(ds=>({key:ds.bondKey,points:ds.data.map(p=>p?.y ?? null)})),
         selectedPartial:document.getElementById('spotPartial').textContent};
     }));
   }
-  assert.deepEqual(rolloverCharts[0].line,rolloverCharts[1].line);
+  assert.deepEqual(rolloverCharts[0].btcPoints,rolloverCharts[1].btcPoints);
   assert.deepEqual(rolloverCharts[0].average,rolloverCharts[1].average);
   assert.equal(rolloverCharts[0].spot,'321.3 %');
   assert.equal(rolloverCharts[1].spot,'303.0 %');
-  assert.deepEqual(rolloverCharts[0].styles,['triangle','circle']);
+  assert.deepEqual(rolloverCharts.map(x=>x.selectedStyle),['triangle','circle']);
   assert.equal(rolloverCharts[0].selectedRadius,7);
   assert(rolloverCharts[0].tooltip.join(' ').includes('312.1%'));
   assert(rolloverCharts[0].meta.includes('개 입찰일'));
-  assert.deepEqual(rolloverCharts[0].tailLine,rolloverCharts[1].tailLine);
-  assert.deepEqual(rolloverCharts[0].tailAverage,rolloverCharts[1].tailAverage);
+  assert.deepEqual(rolloverCharts[0].tailPoints,rolloverCharts[1].tailPoints);
+  assert.equal(rolloverCharts[0].tailHasAverage,false);
   assert.deepEqual(rolloverCharts[0].partialPoints,rolloverCharts[1].partialPoints);
   assert.equal(rolloverCharts[0].selectedPartial,'22.5 %');
   assert.equal(rolloverCharts[1].selectedPartial,'50.2 %');
@@ -117,11 +119,12 @@ const assert = require('assert');
     renderAucKPI(result);
     const days=bidToCoverByDate(result), chart=kpiTrendRefs.spk2;
     return {total:days.length,labels:chart.data.labels,expected:days.slice(-12).map(day=>day.d.slice(2)),
-      lastAverage:chart.data.datasets[1].data.at(-1),
+      lastAverage:chart.data.datasets.find(ds=>ds.label==='직전 6개 입찰일 합산 평균').data.at(-1),
       expectedAverage:days.slice(-7,-1).reduce((sum,day)=>sum+day.value,0)/6,
       tailLabels:kpiTrendRefs.spk3.data.labels,partialLabels:kpiTrendRefs.spk4.data.labels,
-      tailAverage:kpiTrendRefs.spk3.data.datasets[1].data.at(-1),
-      expectedTailAverage:weightedTailByDate(days).slice(-7,-1).reduce((sum,day)=>sum+day.value,0)/6,
+      tailSeriesOnly:kpiTrendRefs.spk3.data.datasets.every(ds=>ds.bondKey && ds.spanGaps===false),
+      btcSeriesOnly:chart.data.datasets.filter(ds=>ds.bondKey).every(ds=>ds.spanGaps===false),
+      btcScaleUnbounded:chart.options.scales.y.max==null,
       partialScale:[kpiTrendRefs.spk4.options.scales.y.min,kpiTrendRefs.spk4.options.scales.y.max],
       separateBonds:kpiTrendRefs.spk4.data.datasets.every(ds=>ds.data.every(p=>!p?.auction || trendBondKey(p.auction)===ds.bondKey))};
   });
@@ -132,30 +135,49 @@ const assert = require('assert');
   assert(Math.abs(windowCheck.lastAverage-windowCheck.expectedAverage)<1e-9);
   assert.deepEqual(windowCheck.tailLabels,windowCheck.expected);
   assert.deepEqual(windowCheck.partialLabels,windowCheck.expected);
-  assert(Math.abs(windowCheck.tailAverage-windowCheck.expectedTailAverage)<1e-9);
+  assert.equal(windowCheck.tailSeriesOnly,true);
+  assert.equal(windowCheck.btcSeriesOnly,true);
+  assert.equal(windowCheck.btcScaleUnbounded,true);
   assert.deepEqual(windowCheck.partialScale,[0,100]);
   assert.equal(windowCheck.separateBonds,true);
+  const augustRoles=await page.evaluate(()=>{
+    const old=RESULTS.find(r=>r.d==='2026-08-04' && r.nm==='국고03500-5603');
+    const fresh=RESULTS.find(r=>r.d==='2026-08-04' && r.nm==='국고04500-5609');
+    renderAucKPI(fresh);
+    const day=bidToCoverByDate(fresh).at(-1);
+    const chart=kpiTrendRefs.spk4;
+    const display=auction=>{
+      const series=chart.data.datasets.find(ds=>ds.bondKey===trendBondKey(auction));
+      const point=series.data.find(p=>p.auction===auction);
+      return {role:point.role,shape:series.pointStyle({raw:point}),value:point.y,
+        label:chart.options.plugins.tooltip.callbacks.afterBody([{raw:point,dataIndex:chart.data.labels.length-1}]).join(' ')};
+    };
+    return {roles:day.members.map(x=>[x.auction.nm,x.role]),old:display(old),fresh:display(fresh)};
+  });
+  assert.deepEqual(augustRoles.roles,[['국고03500-5603','old'],['국고04500-5609','new']]);
+  assert.deepEqual([augustRoles.old.shape,augustRoles.old.value],['circle',3.8]);
+  assert.deepEqual([augustRoles.fresh.shape,augustRoles.fresh.value],['triangle',78.7]);
+  assert(augustRoles.old.label.includes('국고03500-5603 (기존)'));
+  assert(augustRoles.fresh.label.includes('국고04500-5609 (신규)'));
   const outcomeChecks=await page.evaluate(()=>{
-    const a={d:'2026-01-01',code:'a1',nm:'국고03000-2806',t:'comp',mat:'3Y',won:100,hi:3,wavg:3,par:0};
-    const b={...a,code:'b1',nm:'국고03250-2812',won:300,hi:3.02,par:50};
-    const group=members=>[{d:a.d,members:members.map(auction=>({auction,role:'individual'}))}];
-    const weighted=weightedTailByDate(group([a,b]))[0].value;
-    const zero=weightedTailByDate(group([a]))[0].value;
-    const missing=weightedTailByDate(group([a,{...b,hi:null}]))[0].value;
-    const missingWon=weightedTailByDate(group([a,{...b,won:null}]))[0].value;
-    const demoWon=weightedTailByDate(group([a,{...b,demoFields:['won']}]))[0].value;
+    const a={d:'2026-01-01',code:'a1',nm:'국고03000-2806',t:'comp',mat:'3Y',plan:100,bid:300,hi:3,wavg:3,par:0};
+    const b={...a,code:'b1',nm:'국고03250-2812',plan:300,bid:600,hi:3.02,par:50};
+    const zero=auctionMetric(a,'tail');
+    const missing=auctionMetric({...b,hi:null},'tail');
     const later={...a,d:'2026-01-03',code:'a3',par:100};
-    const raw=[a,{...a,d:'2026-01-02',code:'a2',par:null},later,{...b,d:later.d}];
-    const days=bidToCoverByDate(later,raw), tails=weightedTailByDate(days);
-    renderAuctionOutcomeTrend(tails,priorSixDateAverages(tails),later,'tail');
+    const raw=[a,{...a,d:'2026-01-02',code:'a2',par:null,hi:null,bid:null},later,{...b,d:later.d}];
+    const days=bidToCoverByDate(later,raw);
+    renderAuctionOutcomeTrend(days,[],later,'tail');
     const tailChart=kpiTrendRefs.spk3, tailDs=tailChart.data.datasets;
-    const tailStyles=tailDs.slice(2,4).map(ds=>ds.pointStyle);
-    const earlyAverageEmpty=tailDs[1].data.every(x=>x==null);
-    const tailTooltip=tailChart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:2,raw:0}]);
+    const tailOld=tailDs.find(ds=>ds.bondKey===a.nm),tailFresh=tailDs.find(ds=>ds.bondKey===b.nm);
+    const tailStyles=[tailFresh.pointStyle({raw:tailFresh.data[2]}),tailOld.pointStyle({raw:tailOld.data[2]})];
+    const noTailAverage=tailDs.every(ds=>ds.bondKey);
+    const tailTooltip=tailChart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:2,raw:tailOld.data[2]}]);
     renderAuctionOutcomeTrend(days,[],later,'partial');
     const chart=kpiTrendRefs.spk4, series=chart.data.datasets;
     const old=series.find(ds=>ds.bondKey===a.nm), fresh=series.find(ds=>ds.bondKey===b.nm);
-    const checks={weighted,zero,missing,missingWon,demoWon,tailStyles,earlyAverageEmpty,tailTooltip,
+    const checks={zero,missing,tailStyles,noTailAverage,tailTooltip,
+      tailOldValues:tailOld.data.map(p=>p.y),tailFreshValues:tailFresh.data.map(p=>p.y),
       seriesCount:series.length,oldValues:old.data.map(p=>p?.y ?? null),newValues:fresh.data.map(p=>p?.y ?? null),
       shapes:[old.pointStyle({raw:old.data[2]}),fresh.pointStyle({raw:fresh.data[2]})],
       highlight:old.pointRadius({raw:old.data[2]}),noGapBridging:series.every(ds=>ds.spanGaps===false)};
@@ -164,12 +186,13 @@ const assert = require('assert');
     renderAucKPI(RESULTS.filter(r=>r.t==='comp' && r.mat==='2Y').at(-1));
     return checks;
   });
-  assert(Math.abs(outcomeChecks.weighted-1.5)<1e-9);
   assert.equal(outcomeChecks.zero,0);
-  for(const field of ['missing','missingWon','demoWon']) assert.equal(outcomeChecks[field],null);
+  assert.equal(outcomeChecks.missing,null);
   assert.deepEqual(outcomeChecks.tailStyles,['triangle','circle']);
-  assert.equal(outcomeChecks.earlyAverageEmpty,true);
-  assert(outcomeChecks.tailTooltip.join(' ').includes('1.5bp'));
+  assert.equal(outcomeChecks.noTailAverage,true);
+  assert.deepEqual(outcomeChecks.tailOldValues,[0,null,0]);
+  assert(Math.abs(outcomeChecks.tailFreshValues[2]-2)<1e-9);
+  assert(outcomeChecks.tailTooltip.join(' ').includes('2.0bp'));
   assert.equal(outcomeChecks.seriesCount,2);
   assert.deepEqual(outcomeChecks.oldValues,[0,null,100]);
   assert.deepEqual(outcomeChecks.newValues,[null,null,50]);
@@ -178,7 +201,7 @@ const assert = require('assert');
   assert.equal(outcomeChecks.noGapBridging,true);
   assert.equal(outcomeChecks.emptyCleared,true);
   assert.deepEqual(errors, []);
-  console.log('V2 browser check passed: 6 tabs, 86 official results, 106 noncompetitive rows; daily BTC/tail weighting, prior-six-date averages, per-bond partial series, rollover selection and missing values; no JavaScript errors');
+  console.log('V2 browser check passed: 6 tabs, 86 official results, 106 noncompetitive rows; per-bond BTC/tail/partial series, BTC prior-six-date average, August 4 roles and missing values; no JavaScript errors');
   } finally {
     await browser.close();
   }
