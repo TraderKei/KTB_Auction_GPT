@@ -159,6 +159,28 @@ const assert = require('assert');
   assert.deepEqual([augustRoles.fresh.shape,augustRoles.fresh.value],['triangle',78.7]);
   assert(augustRoles.old.label.includes('국고03500-5603 (기존)'));
   assert(augustRoles.fresh.label.includes('국고04500-5609 (신규)'));
+  const rolloverColors=await page.evaluate(()=>{
+    const inspect=(date,oldName,newName)=>{
+      const old=RESULTS.find(r=>r.d===date && r.nm===oldName);
+      const fresh=RESULTS.find(r=>r.d===date && r.nm===newName);
+      renderAucKPI(fresh);
+      return ['spk2','spk3','spk4'].map(id=>{
+        const chart=kpiTrendRefs[id];
+        const style=auction=>{
+          const ds=chart.data.datasets.find(item=>item.bondKey===trendBondKey(auction));
+          const raw=ds.data.find(p=>p.auction===auction), ctx={raw,dataset:ds};
+          return [ds.borderColor,ds.pointBackgroundColor(ctx),ds.pointBorderColor(ctx)];
+        };
+        return [style(old),style(fresh)];
+      });
+    };
+    return [inspect('2026-08-03','국고03000-2803','국고03625-2809'),
+      inspect('2026-08-04','국고03500-5603','국고04500-5609')];
+  });
+  for(const date of rolloverColors) for(const chart of date){
+    assert.deepEqual(chart[0],['#d29455','transparent','#d29455']);
+    assert.deepEqual(chart[1],['#9874cc','#9874cc','#9874cc']);
+  }
   const outcomeChecks=await page.evaluate(()=>{
     const a={d:'2026-01-01',code:'a1',nm:'국고03000-2806',t:'comp',mat:'3Y',plan:100,bid:300,hi:3,wavg:3,par:0};
     const b={...a,code:'b1',nm:'국고03250-2812',plan:300,bid:600,hi:3.02,par:50};

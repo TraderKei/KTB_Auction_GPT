@@ -1433,19 +1433,21 @@ function renderAuctionOutcomeTrend(days,averages,selected,metric){
   const point=(member,index)=>({x:labels[index],y:auctionMetric(member.auction,metric),
     auction:member.auction,role:member.role,dayIndex:index});
   const markers={pointRadius:ctx=>ctx.raw?.auction===selected?7:4,pointHoverRadius:8,
-    pointBorderColor:ctx=>ctx.raw?.auction===selected?uiColor("--tx"):ctx.dataset.borderColor,
     pointBorderWidth:ctx=>ctx.raw?.auction===selected?2:1.5};
   const keys=[...new Set(days.flatMap(day=>day.members.map(({auction})=>trendBondKey(auction))))].sort();
-  const colors=["#43a6c1","#9874cc","#d29455","#fd3c46","#588a63"];
-  const datasets=keys.map((key,index)=>({label:key,bondKey:key,borderColor:colors[index%colors.length],borderWidth:1.5,
+  const roleColors={new:"#9874cc",old:"#d29455"};
+  const otherColors=["#43a6c1","#84b0dd","#588a63","#fd3c46"];
+  const datasets=keys.map((key,index)=>({label:key,bondKey:key,
+    borderColor:roleColors[days.flatMap(day=>day.members).filter(({auction,role})=>
+      trendBondKey(auction)===key && role!=="individual").at(-1)?.role] || otherColors[index%otherColors.length],
+    borderWidth:1.5,
     data:days.map((day,dayIndex)=>{
       const member=day.members.find(({auction})=>trendBondKey(auction)===key);
       return member?point(member,dayIndex):{x:labels[dayIndex],y:null,dayIndex};
     }),...markers,
     pointStyle:ctx=>ctx.raw?.role==="new"?"triangle":"circle",
-    pointBackgroundColor:ctx=>ctx.raw?.role==="old"?"transparent":ctx.raw?.role==="new"?"#9874cc":ctx.dataset.borderColor,
-    pointBorderColor:ctx=>ctx.raw?.auction===selected?uiColor("--tx"):
-      ctx.raw?.role==="old"?"#d29455":ctx.raw?.role==="new"?"#9874cc":ctx.dataset.borderColor}));
+    pointBackgroundColor:ctx=>ctx.raw?.role==="old"?"transparent":ctx.raw?.role==="new"?roleColors.new:ctx.dataset.borderColor,
+    pointBorderColor:ctx=>roleColors[ctx.raw?.role] || (ctx.raw?.auction===selected?uiColor("--tx"):ctx.dataset.borderColor)}));
   if(btc) datasets.push({label:"직전 6개 입찰일 합산 평균",data:averages,borderColor:"#ed6d1e",
     borderDash:[5,4],pointRadius:0,borderWidth:1.5,order:1});
   kpiTrendRefs[id]=new Chart(el,{type:"line",data:{labels,datasets:datasets.map(ds=>({
