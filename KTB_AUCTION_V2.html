@@ -79,16 +79,18 @@ a{color:var(--accent); text-decoration:none}
 
 /* ---- Tab bar ---- */
 .tabbar{display:flex; gap:0; background:var(--bg-1); border-bottom:1px solid var(--bd); height:38px}
+.tab-segment{display:flex; align-items:stretch; margin:5px 0; border:1px solid var(--bd-2); border-radius:7px; overflow:hidden; background:var(--bg-2)}
 .terminal-title{display:flex; align-items:center; flex:0 0 auto; padding:0 12px; margin-right:8px; color:var(--tx); font-size:18px; font-weight:800; white-space:nowrap}
 .tab{
-  padding:0 20px; height:38px; display:flex; align-items:center; gap:6px;
-  font-size:13px; color:var(--tx-mut); cursor:pointer; border-right:1px solid var(--bd);
+  padding:0 16px; height:26px; display:flex; align-items:center; gap:6px;
+  font-size:12px; color:var(--tx-mut); cursor:pointer; border-right:1px solid var(--bd);
   letter-spacing:0.04em; user-select:none;
 }
 .tab .qmark{font-size:9px; color:var(--tx-dim)}
 .tab .tcode{font-family:var(--mono); color:var(--tx-dim); font-size:10px}
 .tab:hover{background:var(--bg-2); color:var(--tx)}
-.tab.on{background:var(--bg); color:var(--tx); border-bottom:2px solid var(--accent)}
+.tab:last-child{border-right:0}
+.tab.on{background:var(--accent); color:#142230; border-bottom:0}
 .tab.on .tcode{color:var(--accent)}
 
 /* ---- KPI strip ---- */
@@ -459,7 +461,7 @@ table.dict code{font-family:var(--mono); background:var(--bg-2); padding:0 3px; 
 /* v5 preference bar and remaining semantic surfaces. */
 body{--ce-hover:#edf6ff;--ce-selected:#d3e3fd;background:var(--bg);color:var(--tx)}
 body.dark{--ce-hover:#2a4058;--ce-selected:#2d5a88}
-.tabbar{align-items:stretch}
+.tabbar{align-items:center}
 .ui-controls{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 10px;border-left:1px solid var(--bd);flex-shrink:0}
 .ui-controls fieldset{display:flex;gap:2px;align-items:center;margin:0;padding:0;border:0}
 .ui-controls legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -482,10 +484,11 @@ body.white .mix-seg:nth-child(3){color:#fff}
 /* Fluid terminal: compact spacing, natural page height, local scrolling for wide data. */
 body{padding:4px;min-width:0}
 .tabbar{height:auto;flex-wrap:wrap;gap:0;padding:0;background:var(--bg)}
-.tab{padding:0 10px;height:auto;min-height:34px;letter-spacing:0;white-space:normal;border:1px solid var(--bd);border-radius:8px 8px 0 0;position:relative}
+.tab-segment{margin:4px 0; max-width:100%; overflow-x:auto}
+.tab{padding:0 10px;height:28px;min-height:28px;letter-spacing:0;white-space:normal;border:0;border-right:1px solid var(--bd);border-radius:0;position:relative}
 .tab:hover{background:var(--ce-hover)}
 .tab+.tab{margin-left:-1px}
-.tab.on{border:1px solid var(--accent);border-bottom-color:var(--bg);z-index:1}
+.tab.on{border:0;border-right:1px solid var(--bd);z-index:1}
 .ui-controls{flex-wrap:wrap;padding:4px 6px}
 .screen,.panel,.p-body,.kpi{min-width:0}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -535,12 +538,14 @@ table.blot .stick-2{max-width:none;overflow:visible;white-space:normal;min-width
 
 <div class="tabbar" id="tabbar">
   <div class="terminal-title">국고채 입찰분석</div>
-  <div class="tab on" data-scr="auc" @click="chooseScreen('auc')">입찰 캘린더·블로터</div>
-  <div class="tab" data-scr="res" @click="chooseScreen('res')">입찰결과 상세</div>
-  <div class="tab" data-scr="dmd" @click="chooseScreen('dmd')">수요강도 트래커</div>
-  <div class="tab" data-scr="plan" @click="chooseScreen('plan')">발행계획 증감분석</div>
-  <div class="tab" data-scr="sd" @click="chooseScreen('sd')">수급(순공급) 분석</div>
-  <div class="tab" data-scr="pd" @click="chooseScreen('pd')">비경쟁 인수 분석</div>
+  <div class="tab-segment" role="tablist" aria-label="분석 화면 선택">
+    <div class="tab on" role="tab" aria-selected="true" data-scr="auc" @click="chooseScreen('auc')">입찰 캘린더·블로터</div>
+    <div class="tab" role="tab" aria-selected="false" data-scr="res" @click="chooseScreen('res')">입찰결과 상세</div>
+    <div class="tab" role="tab" aria-selected="false" data-scr="dmd" @click="chooseScreen('dmd')">수요강도 트래커</div>
+    <div class="tab" role="tab" aria-selected="false" data-scr="plan" @click="chooseScreen('plan')">발행계획 증감분석</div>
+    <div class="tab" role="tab" aria-selected="false" data-scr="sd" @click="chooseScreen('sd')">수급(순공급) 분석</div>
+    <div class="tab" role="tab" aria-selected="false" data-scr="pd" @click="chooseScreen('pd')">비경쟁 인수 분석</div>
+  </div>
   <div id="uiControls" class="ui-controls" aria-label="Display preferences">
     <fieldset><legend>Theme</legend>
       <button type="button" :class="{active: theme === 'dark'}" :aria-pressed="theme === 'dark'" @click="chooseTheme('dark')">{{ language === 'ko' ? '다크' : 'Dark' }}</button>
@@ -1431,6 +1436,18 @@ function kpiSpark(id,arr,color){
      재렌더마다 이전 인스턴스를 destroy 한다.
    · 선택 종목의 포인트를 크게 강조하고, 종목별 값은 같은 종목끼리만 연결한다. */
 const kpiTrendRefs = {};                 /* 캔버스 id → Chart 인스턴스 (재렌더 시 destroy) */
+const rolloverGuidePlugin={id:"rolloverGuide",afterDatasetsDraw(chart){
+  const grouped=new Map();
+  chart.data.datasets.forEach(ds=>ds.data?.forEach(raw=>{
+    if(!raw?.auction || raw.dayIndex==null || raw.role==="individual") return;
+    if(!grouped.has(raw.dayIndex)) grouped.set(raw.dayIndex,[]); grouped.get(raw.dayIndex).push(raw);
+  }));
+  const x=chart.scales.x,y=chart.scales.y,ctx=chart.ctx;
+  ctx.save();ctx.strokeStyle="rgba(150,160,175,.42)";ctx.lineWidth=1;ctx.setLineDash([2,3]);
+  grouped.forEach((points,index)=>{const roles=new Set(points.map(p=>p.role));if(!roles.has("new")||!roles.has("old"))return;
+    const ys=points.map(p=>y.getPixelForValue(p.y));const px=x.getPixelForValue(index);
+    ctx.beginPath();ctx.moveTo(px,Math.min(...ys));ctx.lineTo(px,Math.max(...ys));ctx.stroke();});ctx.restore();
+}};
 function renderAuctionOutcomeTrend(days,averages,selected,metric){
   const tail=metric==="tail", btc=metric==="btc", id=btc?"spk2":tail?"spk3":"spk4", unit=tail?"bp":"%";
   const prefix=btc?"trendBtc":tail?"trendTail":"trendPartial", el=document.getElementById(id);
@@ -1443,8 +1460,7 @@ function renderAuctionOutcomeTrend(days,averages,selected,metric){
   const labels=days.map(day=>day.d.slice(2));
   const point=(member,index)=>({x:labels[index],y:auctionMetric(member.auction,metric),
     auction:member.auction,role:member.role,dayIndex:index});
-  const markers={pointRadius:ctx=>ctx.raw?.auction===selected?7:4,pointHoverRadius:8,
-    pointBorderWidth:ctx=>ctx.raw?.auction===selected?2:1.5};
+  const markers={pointRadius:2,pointHoverRadius:5,pointBorderWidth:ctx=>ctx.raw?.auction===selected?1.5:1};
   // 이력 등장 순서로 종목에 색을 부여한다. 신규→기존으로 역할이 바뀌어도 같은 색이다.
   const keys=[...new Set(days.flatMap(day=>day.members.map(({auction})=>trendBondKey(auction))))];
   const bondColors=["#d29455","#9874cc","#43a6c1","#84b0dd","#588a63","#fd3c46"];
@@ -1458,7 +1474,7 @@ function renderAuctionOutcomeTrend(days,averages,selected,metric){
     pointStyle:ctx=>ctx.raw?.role==="new"?"triangle":"circle",
     pointBackgroundColor:ctx=>ctx.raw?.role==="old"?uiColor("--panel"):ctx.dataset.borderColor,
     pointBorderColor:ctx=>ctx.dataset.borderColor}));
-  kpiTrendRefs[id]=new Chart(el,{type:"line",data:{labels,datasets:datasets.map(ds=>({
+  kpiTrendRefs[id]=new Chart(el,{type:"line",plugins:[rolloverGuidePlugin],data:{labels,datasets:datasets.map(ds=>({
     tension:0,fill:false,spanGaps:false,clip:8,...ds}))},options:{
     responsive:false,maintainAspectRatio:false,interaction:{mode:"nearest",intersect:false},
     plugins:{legend:{display:false},tooltip:{callbacks:{
