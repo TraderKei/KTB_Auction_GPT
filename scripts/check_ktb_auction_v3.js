@@ -55,16 +55,23 @@ const {chromium} = require("playwright");
     assert((await noExercise.innerText()).includes("3,100"));
     assert((await page.locator('#blotBody [data-status="notHeld"]').count()) > 0);
     await page.locator("#p2-tab-nc1").click();
-    assert((await page.locator('#blotBody [data-status="unconfirmed"]').count()) > 0);
+    assert.equal(await page.locator('#blotBody [data-status="unconfirmed"]').count(),0);
+    assert((await page.locator('#blotBody [data-status="monthlyReviewed"]').count()) > 0);
     const retail = page.locator('#blotBody tr[data-p2-id="nc1:2026-09-07:국고03500-2906"]');
     assert((await retail.innerText()).includes("6,400"));
     await retail.getByRole("button").click();
+    assert.equal(await retail.locator(".p2-status").innerText(),"월간 실적 대조 완료");
+    assert((await retail.locator("xpath=following-sibling::tr[1]").innerText()).includes("원문 ‘–’ 표기"));
     assert.equal(await retail.locator("xpath=following-sibling::tr[1]").getByRole("link",{name:"월간 발행실적"}).count(),1);
     const monthlyReview = await page.evaluate(() => P2_ROWS.filter(r=>r.t==="nc1").map(r=>({
       review:r.monthlyReview, link:r.monthlyResult, amount:r.won
     })));
     assert(monthlyReview.every(r=>r.review && r.link.includes("#page=")));
     assert(monthlyReview.every(r=>!["-","–","—"].includes(r.review.raw) || r.amount==null));
+    const inflation = page.locator('#blotBody tr[data-p2-id="nc1:2026-10-08:물가01125-3606"]');
+    await inflation.getByRole("button").click();
+    assert.equal(await inflation.locator(".p2-status").innerText(),"월간 실적 대조 완료");
+    assert((await inflation.locator("xpath=following-sibling::tr[1]").innerText()).includes("별도 항목 없음"));
 
     await page.locator(".calendar-month").selectOption("7");
     await page.locator('#calGrid button[data-p2-id="nc4:2026-08-28:국고03750-3312"]').click();

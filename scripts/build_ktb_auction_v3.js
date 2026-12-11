@@ -47,7 +47,7 @@ replace('!r.synthetic && r.notice!=="elapsed"', null, '!r.synthetic && !r.monthO
 replace('["입찰 완료",r=>!r.notice&&!r.planned&&!r.synthetic],', null,
   '["결과 확인",r=>["result","noExercise"].includes(r.status)],');
 replace('["공고된 예정",r=>r.notice==="announced"||(!r.notice&&r.planned)],', null,
-  '["공고",r=>r.status==="announced"],\n    ["결과 미확인",r=>r.status==="unconfirmed"],');
+  '["공고",r=>r.status==="announced"],\n    ["월간 실적 대조 완료",r=>r.status==="monthlyReviewed"],\n    ["결과 미확인",r=>r.status==="unconfirmed"],');
 replace('["월간 계획",r=>r.notice==="monthly"]', null, '["월간 계획",r=>r.status==="monthly"]');
 replace('      const status = r.notice===', '    });\n    if(evs.length)', `      const status = P2_STATUS[r.status];
       const stateClass = r.status==="monthly" ? "monthly" : r.status==="announced" ? "planned" : "";

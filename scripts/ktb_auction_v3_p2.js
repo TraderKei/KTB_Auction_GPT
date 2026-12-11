@@ -1,6 +1,6 @@
 const P2_STATUS = {
   result: "결과 확인", noExercise: "행사 없음", notHeld: "미실시",
-  unconfirmed: "결과 미확인", announced: "공고", monthly: "월간 계획"
+  unconfirmed: "결과 미확인", monthlyReviewed: "월간 실적 대조 완료", announced: "공고", monthly: "월간 계획"
 };
 const P2_TYPES = {comp:"경쟁", nc1:"비경쟁 I", nc2:"비경쟁 II", nc3:"비경쟁 III",
   nc4:"비경쟁 IV", bb:"매입", ex:"교환"};
@@ -21,7 +21,8 @@ const P2_DETAIL_FIELDS = {
     ["hi","최고낙찰금리 (%)"],["tail","테일 (bp)"],["spr","민평대비 (bp)"],
     ["fill","예정액 충족률 (%)"],["pay","납입일"]],
   nc1:[["period","접수기간"],["cap","배정 한도"],["won","실배정액"],
-    ["rateBasis","적용금리 기준"],["pay","납입일"],["resultNote","발행실적 표기"]],
+    ["rateBasis","적용금리 기준"],["pay","납입일"],["monthlyReviewType","월간 실적 대조 결과"],
+    ["resultNote","발행실적 표기"]],
   nc2:[["noticePeriod","공고 행사기간"],["noticeCap","공고 한도"],["combinedCap","공고 II·III 합산 한도"],
     ["period","결과 행사기간"],["rateBasis","행사금리 기준"]],
   nc3:[["noticePeriod","공고 행사일시"],["noticeCap","공고 한도"],["period","결과 행사일시"],
@@ -64,7 +65,14 @@ function p2Enrich(row) {
   const mat = row.mat ?? p2Maturity(row.nm);
   const linked = Boolean(row.notice && ["nc1","nc2","nc3"].includes(row.t));
   const issue = RESULTS.find(base => base.t === "comp" && base.d === (row.auctionDay ?? row.d) && base.nm === row.nm);
+  const review = row.t === "nc1" ? row.monthlyReview : null;
+  const dash = review && ["-","–","—"].includes(review.raw);
+  const noSeparateColumn = review?.match === "noSeparateColumn";
+  const monthlyReviewType = noSeparateColumn ? "별도 항목 없음"
+    : dash ? "원문 ‘–’ 표기" : null;
   return {...row, mat, targetCount:row.children?.length,
+    status:row.won == null && (dash || noSeparateColumn) ? "monthlyReviewed" : row.status,
+    monthlyReviewType,
     exerciseRate:row.exerciseRate ?? (row.cap > 0 && row.won != null ? row.won / row.cap * 100 : null),
     btc:row.btc ?? (row.plan > 0 && row.bid != null ? row.bid / row.plan * 100 : null),
     rateBasis:linked ? "해당 경쟁입찰의 최고낙찰금리" : null,
