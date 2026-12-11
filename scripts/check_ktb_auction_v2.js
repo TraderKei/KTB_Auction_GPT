@@ -91,7 +91,11 @@ const assert = require('assert');
       return {labels:chart.data.labels,btcPoints:datasets.filter(ds=>ds.bondKey).map(ds=>({key:ds.bondKey,points:ds.data.map(p=>p.y)})),
         noAverage:datasets.every(ds=>ds.bondKey),
         spot:document.getElementById('spotBtc').textContent,meta:document.getElementById('trendBtcMeta').textContent,
-        selectedStyle:selectedSeries.pointStyle({raw:selectedPoint}),selectedRadius:selectedSeries.pointRadius,
+        selectedStyle:selectedSeries.pointStyle({raw:selectedPoint}),selectedRadius:selectedSeries.pointRadius({raw:selectedPoint}),
+        circleRadii:['spk2','spk3','spk4'].map(id=>{
+          const series=kpiTrendRefs[id].data.datasets.find(ds=>ds.data.some(p=>p.role==='old'));
+          return series.pointRadius({raw:series.data.find(p=>p.role==='old')});
+        }),
         tooltip:chart.options.plugins.tooltip.callbacks.afterBody([{dataIndex:datasets[0].data.length-1,raw:datasets[0].data.at(-1)}]),
         tailPoints:kpiTrendRefs.spk3.data.datasets.map(ds=>({key:ds.bondKey,points:ds.data.map(p=>p.y)})),
         tailHasAverage:kpiTrendRefs.spk3.data.datasets.some(ds=>ds.label.includes('평균')),
@@ -105,6 +109,8 @@ const assert = require('assert');
   assert.equal(rolloverCharts[1].spot,'303.0 %');
   assert.deepEqual(rolloverCharts.map(x=>x.selectedStyle),['triangle','circle']);
   assert.equal(rolloverCharts[0].selectedRadius,2);
+  assert.equal(rolloverCharts[1].selectedRadius,3);
+  assert(rolloverCharts.every(x=>x.circleRadii.every(radius=>radius===3)));
   assert(rolloverCharts[0].tooltip.join(' ').includes('312.1%'));
   assert(rolloverCharts[0].meta.includes('개 입찰일'));
   assert.deepEqual(rolloverCharts[0].tailPoints,rolloverCharts[1].tailPoints);
@@ -260,7 +266,7 @@ const assert = require('assert');
       tailOldValues:tailOld.data.map(p=>p.y),tailFreshValues:tailFresh.data.map(p=>p.y),
       seriesCount:series.length,oldValues:old.data.map(p=>p?.y ?? null),newValues:fresh.data.map(p=>p?.y ?? null),
       shapes:[old.pointStyle({raw:old.data[2]}),fresh.pointStyle({raw:fresh.data[2]})],
-      highlight:old.pointRadius,noGapBridging:series.every(ds=>ds.spanGaps===false)};
+      highlight:old.pointRadius({raw:old.data[2]}),noGapBridging:series.every(ds=>ds.spanGaps===false)};
     renderAucKPI(RESULTS.find(r=>r.t.startsWith('nc')));
     checks.emptyCleared=kpiTrendRefs.spk2==null && kpiTrendRefs.spk3==null && kpiTrendRefs.spk4==null;
     renderAucKPI(RESULTS.filter(r=>r.t==='comp' && r.mat==='2Y').at(-1));
@@ -277,7 +283,7 @@ const assert = require('assert');
   assert.deepEqual(outcomeChecks.oldValues,[0,null,100]);
   assert.deepEqual(outcomeChecks.newValues,[null,null,50]);
   assert.deepEqual(outcomeChecks.shapes,['circle','triangle']);
-  assert.equal(outcomeChecks.highlight,2);
+  assert.equal(outcomeChecks.highlight,3);
   assert.equal(outcomeChecks.noGapBridging,true);
   assert.equal(outcomeChecks.emptyCleared,true);
   assert.deepEqual(errors, []);
