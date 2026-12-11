@@ -132,7 +132,7 @@ def date_line(text, label):
 
 
 def period_end(period, start):
-    days = re.findall(r"(?<!\d)(\d{1,2}\.\d{1,2}\.)\s*\(", period or "")
+    days = re.findall(r"(?<!\d)(\d{1,2}\.\d{1,2}\.?)\s*\(", period or "")
     return dated(days[-1], start) if days else start
 
 
@@ -431,10 +431,61 @@ def reconcile_monthly_nc1(fetch, rows):
     return reports
 
 
+def apply_noncomp_results(rows, results):
+    """Match pending options to a unique official result by type, date and bond."""
+    reconciled = []
+    for row in rows:
+        if row["t"] not in ("nc2", "nc3") or row["status"] != "unconfirmed":
+            continue
+        candidates = [result for result in results if result["t"] == row["t"] and result["d"] == row["d"] and
+                      (result["nm"] == row["nm"] or
+                       (row["nm"].startswith("국고00000-") and result["nm"][-4:] == row["nm"][-4:]))]
+        if len(candidates) != 1:
+            continue
+        result = candidates[0]
+        if row.get("end") and result.get("end") != row["end"]:
+            continue
+        if row["nm"] != result["nm"]:
+            row["noticeBondName"] = row["nm"]
+        previous_id = row["id"]
+        row.update({key: value for key, value in result.items() if value is not None})
+        row["id"] = f'{row["t"]}:{row["d"]}:{row["nm"]}'
+        reconciled.append(dict(previousId=previous_id, id=row["id"], result=row["result"]))
+    if len({row["id"] for row in rows}) != len(rows):
+        raise ValueError("duplicate option rows after reconciliation")
+    return reconciled
+
+
+def reconcile_noncomp(fetch, rows):
+    pending = [row for row in rows if row["t"] in ("nc2", "nc3") and row["status"] == "unconfirmed"]
+    if not pending:
+        return []
+    parsed = {}
+    sources = []
+    names = {row["nm"][-4:] for row in pending}
+    for page_no in range(1, 17):
+        page = fetch.page(f"{MOFE}/st/fnancstats/ktb50201.do?pageIndex={page_no}", f"recheck-nc-list-{page_no}.html")
+        for key, title, published in posts(page):
+            if "비경쟁인수 결과" not in title or not any(name in title for name in names):
+                continue
+            # Titles include the exercise start date, while publication occurs after exercise.
+            if not published or not min(row["d"] for row in pending) <= published <= max(row.get("end", row["d"]) for row in pending):
+                continue
+            body = fetch.page(DETAIL + key, key + "-recheck.html")
+            for result in parse_noncomp(body, key, published):
+                parsed[(result["t"], result["d"], result["nm"])] = result
+            sources.append(dict(url=DETAIL + key, sha256=hashlib.sha256(body.encode("utf-8")).hexdigest(),
+                                text=body_of(body)))
+    changes = apply_noncomp_results(rows, list(parsed.values()))
+    used = {entry["result"] for entry in changes}
+    return [dict(**source, matchedIds=[entry["id"] for entry in changes if entry["result"] == source["url"]])
+            for source in sources if source["url"] in used]
+
+
 def collect(fetch, snapshot):
     catalog = {}
     # Recent results extend the 1–10 month source snapshot.
-    for p in range(1, 7):
+    for p in range(1, 17):
         page = fetch.page(f"{MOFE}/st/fnancstats/ktb50201.do?pageIndex={p}", f"result-list-{p}.html")
         catalog.update((key, (title, day)) for key, title, day in posts(page) if day and day <= AS_OF)
     records = []
@@ -583,16 +634,23 @@ def main():
     parser.add_argument("--cache", required=True, type=Path)
     parser.add_argument("--reconcile-nc1-only", action="store_true",
                         help="Reconcile missing I amounts in the existing V3 snapshot only.")
+    parser.add_argument("--reconcile-nc23-only", action="store_true",
+                        help="Reconcile pending II/III options against official result disclosures.")
     args = parser.parse_args()
     output = ROOT / "data/ktb-v3-p2.json"
     fetch = Fetcher(args.cache)
-    if args.reconcile_nc1_only:
+    if args.reconcile_nc1_only or args.reconcile_nc23_only:
         result = json.loads(output.read_text(encoding="utf-8"))
     else:
         snapshot = json.loads((ROOT / "data/ktb-v2-source.json").read_text(encoding="utf-8"))
         rows, competition = collect(fetch, snapshot)
         result = dict(asOf=AS_OF, rows=rows, competition=competition)
-    result["monthlyNc1Reports"] = reconcile_monthly_nc1(fetch, result["rows"])
+    if args.reconcile_nc23_only:
+        sources = {source["url"]: source for source in result.get("nc23Reconciliation", [])}
+        sources.update({source["url"]: source for source in reconcile_noncomp(fetch, result["rows"])})
+        result["nc23Reconciliation"] = list(sources.values())
+    else:
+        result["monthlyNc1Reports"] = reconcile_monthly_nc1(fetch, result["rows"])
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f'{len(result["rows"])} saved records to {output.name}', flush=True)
     print("\n".join(MISSING), flush=True)

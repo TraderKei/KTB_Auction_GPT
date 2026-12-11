@@ -24,9 +24,9 @@ const P2_DETAIL_FIELDS = {
     ["rateBasis","적용금리 기준"],["pay","납입일"],["monthlyReviewType","월간 실적 대조 결과"],
     ["resultNote","발행실적 표기"]],
   nc2:[["noticePeriod","공고 행사기간"],["noticeCap","공고 한도"],["combinedCap","공고 II·III 합산 한도"],
-    ["period","결과 행사기간"],["rateBasis","행사금리 기준"]],
+    ["noticeBondName","공고 당시 종목명"],["period","결과 행사기간"],["rateBasis","행사금리 기준"]],
   nc3:[["noticePeriod","공고 행사일시"],["noticeCap","공고 한도"],["period","결과 행사일시"],
-    ["rateBasis","행사금리 기준"]],
+    ["noticeBondName","공고 당시 종목명"],["rateBasis","행사금리 기준"]],
   nc4:[["pay","납입일"],["partial","부분낙찰률 (%)"]],
   bb:[["time","입찰일시"],["pay","대금지급일"],["resultNote","월간 계획"]],
   ex:[["time","입찰일시"],["pay","차액정산일"]]

@@ -2585,8 +2585,15 @@
       "published": "2026-07-30",
       "noticePeriod": "8.7.(금)09:00~15:30",
       "noticeCap": 3600,
-      "status": "unconfirmed",
-      "id": "nc3:2026-08-07:국고03500-5603"
+      "status": "result",
+      "id": "nc3:2026-08-07:국고03500-5603",
+      "end": "2026-08-07",
+      "period": "2026.8.7.(금)",
+      "won": 860,
+      "count": 6,
+      "cap": 3600,
+      "exerciseRate": 23.9,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078903"
     },
     {
       "t": "nc1",
@@ -2618,21 +2625,34 @@
       "published": "2026-07-30",
       "noticePeriod": "2026.8.4.(화),8.5.(수),8.6.(목),8.7.(금)",
       "combinedCap": 7800,
-      "status": "unconfirmed",
-      "id": "nc2:2026-08-04:국고03500-5603"
+      "status": "result",
+      "id": "nc2:2026-08-04:국고03500-5603",
+      "period": "2026.8.4.(화)∼8.7.(금)",
+      "won": 1640,
+      "count": 11,
+      "cap": 3150,
+      "exerciseRate": 52.1,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078903"
     },
     {
       "t": "nc2",
       "d": "2026-08-04",
       "end": "2026-08-07",
       "auctionDay": "2026-08-04",
-      "nm": "국고00000-5609",
+      "nm": "국고04500-5609",
       "notice": "https://www.bok.or.kr/portal/bbs/P0001794/view.do?nttId=11063366&menuNo=200364",
       "published": "2026-07-30",
       "noticePeriod": "2026.8.4.(화)~8.7.(금)",
       "noticeCap": 4200,
-      "status": "unconfirmed",
-      "id": "nc2:2026-08-04:국고00000-5609"
+      "status": "result",
+      "id": "nc2:2026-08-04:국고04500-5609",
+      "noticeBondName": "국고00000-5609",
+      "period": "2026.8.4.(화)∼8.7.(금)",
+      "won": 50,
+      "count": 2,
+      "cap": 3350,
+      "exerciseRate": 1.5,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078903"
     },
     {
       "t": "nc1",
@@ -2799,8 +2819,15 @@
       "published": "2026-07-14",
       "noticePeriod": "7.23.(목)09:00~15:30",
       "noticeCap": 3100,
-      "status": "unconfirmed",
-      "id": "nc3:2026-07-23:국고03375-3103"
+      "status": "result",
+      "id": "nc3:2026-07-23:국고03375-3103",
+      "end": "2026-07-23",
+      "period": "2026.7.23.(목)",
+      "won": 1310,
+      "count": 6,
+      "cap": 3100,
+      "exerciseRate": 42.3,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078686"
     },
     {
       "t": "nc2",
@@ -2851,8 +2878,14 @@
       "published": "2026-07-14",
       "noticePeriod": "2026.7.20.(월)~7.23.(목)",
       "combinedCap": 11500,
-      "status": "unconfirmed",
-      "id": "nc2:2026-07-20:국고03375-3103"
+      "status": "result",
+      "id": "nc2:2026-07-20:국고03375-3103",
+      "period": "2026.7.20.(월)∼7.23.(목)",
+      "won": 4030,
+      "count": 13,
+      "cap": 5970,
+      "exerciseRate": 67.5,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078686"
     },
     {
       "t": "nc1",
@@ -3205,8 +3238,14 @@
       "published": "2026-06-25",
       "noticePeriod": "7.3.(금)09:00~15:30",
       "noticeCap": 3600,
-      "status": "unconfirmed",
-      "id": "nc3:2026-07-03:국고03500-5603"
+      "status": "noExercise",
+      "id": "nc3:2026-07-03:국고03500-5603",
+      "end": "2026-07-03",
+      "period": "2026.7.3.(금)",
+      "won": 0,
+      "cap": 3600,
+      "exerciseRate": 0.0,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078474"
     },
     {
       "t": "ex",
@@ -3300,8 +3339,14 @@
       "published": "2026-06-25",
       "noticePeriod": "2026.6.30.(화),7.1.(수),7.2.(목),7.3.(금)",
       "combinedCap": 12900,
-      "status": "unconfirmed",
-      "id": "nc2:2026-06-30:국고03500-5603"
+      "status": "result",
+      "id": "nc2:2026-06-30:국고03500-5603",
+      "period": "2026.6.30.(화) ~ 7.3(금)",
+      "won": 1360,
+      "count": 5,
+      "cap": 7360,
+      "exerciseRate": 18.5,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078474"
     },
     {
       "t": "nc1",
@@ -3398,8 +3443,15 @@
       "published": "2026-06-17",
       "noticePeriod": "6.25.(목)09:00~15:30",
       "noticeCap": 3100,
-      "status": "unconfirmed",
-      "id": "nc3:2026-06-25:국고03375-3103"
+      "status": "result",
+      "id": "nc3:2026-06-25:국고03375-3103",
+      "end": "2026-06-25",
+      "period": "2026.6.25.(목)",
+      "won": 3100,
+      "count": 19,
+      "cap": 3100,
+      "exerciseRate": 100.0,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078352"
     },
     {
       "t": "nc2",
@@ -3450,8 +3502,14 @@
       "published": "2026-06-17",
       "noticePeriod": "2026.6.22.(월)~6.25.(목)",
       "combinedCap": 11200,
-      "status": "unconfirmed",
-      "id": "nc2:2026-06-22:국고03375-3103"
+      "status": "result",
+      "id": "nc2:2026-06-22:국고03375-3103",
+      "period": "2026.6.22.(월)∼6.25.(목)",
+      "won": 6160,
+      "count": 17,
+      "cap": 6160,
+      "exerciseRate": 100.0,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078352"
     },
     {
       "t": "nc1",
@@ -3679,8 +3737,14 @@
       "published": "2026-05-28",
       "noticePeriod": "6.8.(월)09:00~15:30",
       "noticeCap": 3600,
-      "status": "unconfirmed",
-      "id": "nc3:2026-06-08:국고03500-5603"
+      "status": "noExercise",
+      "id": "nc3:2026-06-08:국고03500-5603",
+      "end": "2026-06-08",
+      "period": "2026.6.8.(월)",
+      "won": 0,
+      "cap": 3600,
+      "exerciseRate": 0.0,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078110"
     },
     {
       "t": "nc2",
@@ -3752,8 +3816,14 @@
       "published": "2026-05-28",
       "noticePeriod": "2026.6.2.(화),6.4.(목),6.5.(금),6.8.(월)",
       "combinedCap": 12600,
-      "status": "unconfirmed",
-      "id": "nc2:2026-06-02:국고03500-5603"
+      "status": "result",
+      "id": "nc2:2026-06-02:국고03500-5603",
+      "period": "2026.6.2.(화), 6.4.(목), 6.5(금), 6.8(월)",
+      "won": 100,
+      "count": 1,
+      "cap": 7260,
+      "exerciseRate": 1.4,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078110"
     },
     {
       "t": "nc1",
@@ -4036,8 +4106,15 @@
       "published": "2026-05-18",
       "noticePeriod": "5.27.(수)09:00~15:30",
       "noticeCap": 3100,
-      "status": "unconfirmed",
-      "id": "nc3:2026-05-27:국고03375-3103"
+      "status": "result",
+      "id": "nc3:2026-05-27:국고03375-3103",
+      "end": "2026-05-27",
+      "period": "2026.5.27.(수)",
+      "won": 3040,
+      "count": 16,
+      "cap": 3100,
+      "exerciseRate": 98.1,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000077992"
     },
     {
       "t": "nc2",
@@ -4108,8 +4185,14 @@
       "published": "2026-05-18",
       "noticePeriod": "2026.5.21.(목)~5.22.(금),5.26.(화)~5.27.(수)",
       "combinedCap": 12700,
-      "status": "unconfirmed",
-      "id": "nc2:2026-05-21:국고03375-3103"
+      "status": "result",
+      "id": "nc2:2026-05-21:국고03375-3103",
+      "period": "2026.5.21.(목), 5.22.(금), 5.26.(화), 5.27(수)",
+      "won": 6270,
+      "count": 17,
+      "cap": 7100,
+      "exerciseRate": 88.3,
+      "result": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000077992"
     },
     {
       "t": "nc1",
@@ -6589,6 +6672,63 @@
           "month": "2026-11",
           "page": 6
         }
+      ]
+    }
+  ],
+  "nc23Reconciliation": [
+    {
+      "url": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078903",
+      "sha256": "009f13270081900ce4b8019212eee3eca5a4dcffc8a59bb82a2515f4617d4952",
+      "text": "□ 행 사 결 과 < 비경쟁인수 Ⅱ(전문딜러 비경쟁인수)> ㅇ 행사일시 : 2026.8.4.(화)∼8.7.(금) ㅇ 종목명 및 행사금액(기관수) - 국고03500-5603 : 1,640억원(11개) <인수가능금액 3,150억원의 52.1% 인수> - 국고04500-5609 : 50억원(2개) <인수가능금액 3,350억원의 1.5% 인수> < 비경쟁인수 Ⅲ(스트립 비경쟁인수)> ㅇ 행사일시 : 2026.8.7.(금) ㅇ 종목명 및 행사금액(기관수) - 국고03500-5603 : 860억원(6개) <인수가능금액 3,600억원의 23.9% 인수>",
+      "matchedIds": [
+        "nc3:2026-08-07:국고03500-5603",
+        "nc2:2026-08-04:국고03500-5603",
+        "nc2:2026-08-04:국고04500-5609"
+      ]
+    },
+    {
+      "url": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078686",
+      "sha256": "6e0af1fc0ad839610b4462c6416a441758e4aed4f735b83b956c96ecb9f17768",
+      "text": "□ 행 사 결 과 < 비경쟁인수 Ⅱ(전문딜러 비경쟁인수)> ㅇ 행사일시 : 2026.7.20.(월)∼7.23.(목) ㅇ 종목명 및 행사금액(기관수) - 국고03375-3103 : 4,030억원(13개) <인수가능금액 5,970억원의 67.5% 인수> < 비경쟁인수 Ⅲ(스트립조건부 비경쟁인수)> ㅇ 행사일시 : 2026.7.23.(목) ㅇ 종목명 및 행사금액(기관수) - 국고03375-3103 : 1,310억원(6개) <인수가능금액 3,100억원의 42.3% 인수>",
+      "matchedIds": [
+        "nc3:2026-07-23:국고03375-3103",
+        "nc2:2026-07-20:국고03375-3103"
+      ]
+    },
+    {
+      "url": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078474",
+      "sha256": "3f69653024ec07e309497e2d2db9dbaeedcff8c909c65d7741362fb82ec5a78c",
+      "text": "□ 행 사 결 과 < 비경쟁인수 Ⅱ(전문딜러 비경쟁인수)> ㅇ 행사일시 : 2026.6.30.(화) ~ 7.3(금) ㅇ 종목명 및 행사금액(기관수) - 국고03500-5603 : 1,360억원(5개) <인수가능금액 7,360억원의 18.5% 인수> < 비경쟁인수 Ⅲ(스트립 비경쟁인수)> ㅇ 행사일시 : 2026.7.3.(금) ㅇ 종목명 및 행사금액(기관수) - 국고03500-5603 : 행사없음 <인수가능금액 3,600억원의 0.0% 인수>",
+      "matchedIds": [
+        "nc3:2026-07-03:국고03500-5603",
+        "nc2:2026-06-30:국고03500-5603"
+      ]
+    },
+    {
+      "url": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078352",
+      "sha256": "859a815440a759e4ce3642117b4b0e737380698ccf06f2bc6e9653657a9d7928",
+      "text": "□ 행 사 결 과 < 비경쟁인수 Ⅱ(전문딜러 비경쟁인수)> ㅇ 행사일시 : 2026.6.22.(월)∼6.25.(목) ㅇ 종목명 및 행사금액(기관수) - 국고03375-3103 : 6,160억원(17개) <인수가능금액 6,160억원의 100.0% 인수> < 비경쟁인수 Ⅲ(스트립조건부 비경쟁인수)> ㅇ 행사일시 : 2026.6.25.(목) ㅇ 종목명 및 행사금액(기관수) - 국고03375-3103 : 3,100억원(19개) <인수가능금액 3,100억원의 100.0% 인수>",
+      "matchedIds": [
+        "nc3:2026-06-25:국고03375-3103",
+        "nc2:2026-06-22:국고03375-3103"
+      ]
+    },
+    {
+      "url": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000078110",
+      "sha256": "5966b5c9ba93f6902b5e5eba4bb32815c6c6464ec6397f0ec557326f0441ad01",
+      "text": "□ 행 사 결 과 < 비경쟁인수 Ⅱ(전문딜러 비경쟁인수)> ㅇ 행사일시 : 2026.6.2.(화), 6.4.(목), 6.5(금), 6.8(월) ㅇ 종목명 및 행사금액(기관수) - 국고03500-5603 : 100억원(1개) <인수가능금액 7,260억원의 1.4% 인수> < 비경쟁인수 Ⅲ(스트립 비경쟁인수)> ㅇ 행사일시 : 2026.6.8.(월) ㅇ 종목명 및 행사금액(기관수) - 국고03500-5603 : 행사없음 <인수가능금액 3,600억원의 0.0% 인수>",
+      "matchedIds": [
+        "nc3:2026-06-08:국고03500-5603",
+        "nc2:2026-06-02:국고03500-5603"
+      ]
+    },
+    {
+      "url": "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=MOSF_000000000077992",
+      "sha256": "3eff87d47770e7a02ee94d6d60cbcde0755be3473eae0e90683f99b3c65ae4d6",
+      "text": "□ 행 사 결 과 < 비경쟁인수 Ⅱ(전문딜러 비경쟁인수)> ㅇ 행사일시 : 2026.5.21.(목), 5.22.(금), 5.26.(화), 5.27(수) ㅇ 종목명 및 행사금액(기관수) - 국고03375-3103 : 6,270억원(17개) <인수가능금액 7,100억원의 88.3% 인수> < 비경쟁인수 Ⅲ(스트립조건부 비경쟁인수)> ㅇ 행사일시 : 2026.5.27.(수) ㅇ 종목명 및 행사금액(기관수) - 국고03375-3103 : 3,040억원(16개) <인수가능금액 3,100억원의 98.1% 인수>",
+      "matchedIds": [
+        "nc3:2026-05-27:국고03375-3103",
+        "nc2:2026-05-21:국고03375-3103"
       ]
     }
   ]

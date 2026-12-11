@@ -74,6 +74,24 @@ const {chromium} = require("playwright");
     assert((await inflation.locator("xpath=following-sibling::tr[1]").innerText()).includes("별도 항목 없음"));
 
     await page.locator(".calendar-month").selectOption("7");
+    await page.locator('#calGrid button[data-p2-id="nc2:2026-08-04:국고04500-5609"]').click();
+    const option = page.locator("#blotBody tr.sel");
+    assert.equal(await page.locator("#p2Tabs [aria-selected=true]").getAttribute("data-type"),"nc2");
+    assert.equal(await option.locator(".p2-status").innerText(),"결과 확인");
+    assert((await option.innerText()).includes("3,350"));
+    assert((await option.innerText()).includes("1.5"));
+    const optionDetail = option.locator("xpath=following-sibling::tr[1]");
+    assert((await optionDetail.innerText()).includes("국고00000-5609"));
+    assert((await optionDetail.getByRole("link",{name:"결과 원문",exact:true}).getAttribute("href")).includes("078903"));
+    assert(await page.evaluate(() => P2_ROWS.filter(r=>["nc2","nc3"].includes(r.t))
+      .every(r=>r.status!=="unconfirmed")));
+
+    await page.locator(".calendar-month").selectOption("6");
+    await page.locator('#calGrid button[data-p2-id="nc3:2026-07-03:국고03500-5603"]').click();
+    assert.equal(await page.locator("#blotBody tr.sel .p2-status").innerText(),"행사 없음");
+    assert((await page.locator("#blotBody tr.sel").innerText()).includes("3,600"));
+
+    await page.locator(".calendar-month").selectOption("7");
     await page.locator('#calGrid button[data-p2-id="nc4:2026-08-28:국고03750-3312"]').click();
     assert.equal(await page.locator("#p2Tabs [aria-selected=true]").getAttribute("data-type"),"nc4");
     const recruit = page.locator("#blotBody tr.sel");
