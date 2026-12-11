@@ -108,7 +108,7 @@ const assert = require('assert');
   assert.equal(rolloverCharts[0].spot,'321.3 %');
   assert.equal(rolloverCharts[1].spot,'303.0 %');
   assert.deepEqual(rolloverCharts.map(x=>x.selectedStyle),['triangle','circle']);
-  assert.equal(rolloverCharts[0].selectedRadius,2);
+  assert.equal(rolloverCharts[0].selectedRadius,3);
   assert.equal(rolloverCharts[1].selectedRadius,3);
   assert(rolloverCharts.every(x=>x.circleRadii.every(radius=>radius===3)));
   assert(rolloverCharts[0].tooltip.join(' ').includes('312.1%'));
