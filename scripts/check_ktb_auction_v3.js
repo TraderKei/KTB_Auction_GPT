@@ -10,6 +10,31 @@ const {chromium} = require("playwright");
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(pathToFileURL(path.resolve(__dirname,"../KTB_AUCTION_V3.html")).href);
+    const v2Page = await browser.newPage();
+    await v2Page.goto(pathToFileURL(path.resolve(__dirname,"../KTB_AUCTION_V2.html")).href);
+    const v2Table = await v2Page.evaluate(() => ({
+      header:[...document.querySelectorAll("#blotter thead th")].map(cell=>cell.innerHTML),
+      rows:[...document.querySelectorAll("#blotBody tr")].flatMap(line=>{
+        const record=RESULTS[+line.dataset.ridx];
+        return record?.t==="comp" ? [{code:record.code,date:record.d,
+          cells:[...line.cells].map(cell=>({text:cell.textContent.trim(),className:cell.className}))}] : [];
+      })
+    }));
+    const v3Table = await page.evaluate(() => ({
+      header:[...document.querySelectorAll("#p2Head th")].map(cell=>cell.innerHTML),
+      rows:[...document.querySelectorAll("#blotBody tr[data-p2-id]")].map(line=>{
+        const record=P2_BY_ID.get(line.dataset.p2Id);
+        return {code:record.code,date:record.d,
+          cells:[...line.cells].map(cell=>({text:cell.textContent.trim(),className:cell.className}))};
+      })
+    }));
+    assert.deepEqual(v3Table.header,v2Table.header);
+    for (const row of v2Table.rows) {
+      const current=v3Table.rows.find(candidate=>candidate.code===row.code && candidate.date===row.date);
+      assert(current, row.code);
+      assert.deepEqual(current.cells,row.cells,row.code);
+    }
+    await v2Page.close();
     const tabs = page.locator("#p2Tabs [role=tab]");
     assert.equal(await tabs.count(),7);
     assert(await page.evaluate(() => ["spk2","spk3","spk4"].every(id => Chart.getChart(id))));

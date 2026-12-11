@@ -6,6 +6,18 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\
 let page = read('KTB_AUCTION_V2.html');
 const snapshot = JSON.parse(read('data/ktb-v3-p2.json'));
 const p2Script = read('scripts/ktb_auction_v3_p2.js');
+// Use V2's actual header and cell template so competitive display stays in sync.
+const competitiveHeader = page.match(/<table class="blot" id="blotter">\s*<thead>([\s\S]*?)<\/thead>/)?.[1];
+const competitiveCells = page.match(/function renderBlotter\(\)[\s\S]*?tr.innerHTML = `([\s\S]*?)`;/)?.[1];
+if (!competitiveHeader || !competitiveCells) throw new Error('V2 competitive table unavailable');
+const competitiveName = '<button type="button" class="p2-expand p2-comp-name" ' +
+  'aria-label="${p2Escape(r.nm)} 상세" aria-expanded="${expanded}" aria-controls="${detailId}">' +
+  '${p2Escape(r.nm)}</button>';
+const competitiveRenderer = 'const P2_COMPETITIVE_HEAD = ' + JSON.stringify(competitiveHeader) + ';\n' +
+  'function p2CompetitiveCells(r, expanded, detailId) {\n' +
+  '  const a=AT[r.t], btc=r.btc, fillRate=r.fill, tail=r.tail;\n' +
+  '  const bidRange=r.bidLo!=null && r.bidHi!=null ? [r.bidLo,r.bidHi] : null;\n' +
+  '  return `' + competitiveCells.replace('${r.nm}', competitiveName) + '`;\n}\n';
 
 function replace(start, end, value) {
   const from = page.indexOf(start);
@@ -19,6 +31,7 @@ const css = `
 #p2Tabs button{font:inherit;white-space:nowrap;padding:5px 8px;border-radius:3px}
 #scr-auc #aucBlotterPanel #p2Tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 #blotter .p2-expand{color:var(--accent);background:none;border:none;cursor:pointer;padding:1px 3px}
+#blotter .p2-comp-name{color:inherit;font:inherit;padding:0;text-align:inherit}
 #blotter .p2-detail>td{padding:8px 10px;text-align:left;white-space:normal;background:var(--bg-1)}
 #blotter .p2-detail table{border-collapse:collapse;margin:6px 0;width:100%;min-width:0}
 #blotter .p2-detail th,#blotter .p2-detail td td{position:static;padding:4px 6px}
@@ -78,5 +91,5 @@ replace('renderCal(); renderBlotter();\nrenderDict();', null,
 page = page.replaceAll('KTB TERMINAL v2', 'KTB TERMINAL v3')
   .replace('v2 데이터 기준 ·', 'v3 공시 스냅샷 ·')
   .replace('id="v2-source-banner"', 'id="v3-source-banner"');
-replace('/* ---------- P1 캘린더 ---------- */', null, p2Script + '\n');
+replace('/* ---------- P1 캘린더 ---------- */', null, competitiveRenderer + p2Script + '\n');
 fs.writeFileSync(path.join(root, 'KTB_AUCTION_V3.html'), page);

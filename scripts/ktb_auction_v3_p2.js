@@ -5,8 +5,6 @@ const P2_STATUS = {
 const P2_TYPES = {comp:"경쟁", nc1:"비경쟁 I", nc2:"비경쟁 II", nc3:"비경쟁 III",
   nc4:"비경쟁 IV", bb:"매입", ex:"교환"};
 const P2_LIST_FIELDS = {
-  comp:[["plan","발행예정액"],["bid","응찰액"],["btc","응찰률 (%)"],["won","낙찰액"],
-    ["wavg","가중평균 낙찰금리 (%)"],["partial","부분낙찰률 (%)"]],
   nc1:[["cap","배정 한도"],["won","실배정액"],["pay","납입일"]],
   nc2:[["cap","인수가능액"],["won","행사액"],["exerciseRate","행사율 (%)"],["count","기관 수"]],
   nc3:[["cap","인수가능액"],["won","행사액"],["exerciseRate","행사율 (%)"],["count","기관 수"]],
@@ -146,19 +144,27 @@ function p2Detail(row) {
 
 function renderBlotter() {
   const body = document.getElementById("blotBody");
-  const fields = P2_LIST_FIELDS[p2Active];
+  const competitive = p2Active === "comp";
+  const fields = P2_LIST_FIELDS[p2Active] ?? [];
   const days = ["nc2","nc3"].includes(p2Active) ? "행사일·기간" : "입찰일·공고일";
   const showMat = p2Active !== "bb" && p2Active !== "ex";
   const header = ["상세",days,"종목·회차",...(showMat?["만기"]:[]),"상태",...fields.map(([,label]) => label)];
-  document.getElementById("p2Head").innerHTML = `<tr>${header.map(label => `<th scope="col">${label}</th>`).join("")}</tr>`;
+  document.getElementById("p2Head").innerHTML = competitive ? P2_COMPETITIVE_HEAD
+    : `<tr>${header.map(label => `<th scope="col">${label}</th>`).join("")}</tr>`;
+  const columnCount = competitive ? 17 : header.length;
   document.getElementById("p2Panel").setAttribute("aria-labelledby",`p2-tab-${p2Active}`);
   const from = BLOT_MONTHS[blotStartIdx], to = BLOT_MONTHS[blotEndIdx];
   const rows = P2_ROWS.filter(row => row.t === p2Active && row.d.slice(0,7) <= to &&
     (row.end ?? row.d).slice(0,7) >= from && (row.mat === "—" || activeMats.has(row.mat)))
-    .sort((a,b) => b.d.localeCompare(a.d) || a.nm.localeCompare(b.nm));
+    .sort((a,b) => b.d.localeCompare(a.d) || (competitive ? 0 : a.nm.localeCompare(b.nm)));
   body.innerHTML = rows.map(row => {
     const id = p2Escape(row.id), expanded = row.id === p2Expanded, selected = row.id === selectedAuction?.id;
     const detailId = p2Escape("p2-detail-" + encodeURIComponent(row.id));
+    if (competitive) {
+      return `<tr data-p2-id="${id}" class="${selected?"sel":""}">${p2CompetitiveCells(row,expanded,detailId)}</tr>
+        <tr class="p2-detail" id="${detailId}" ${expanded?"":"hidden"}>
+          <td colspan="${columnCount}">${expanded?p2Detail(row):""}</td></tr>`;
+    }
     const values = fields.map(([field]) => `<td>${p2Escape(field === "targets" && row.targetCount != null
       ? `${row.targetCount}종목` : p2Value(field, row[field]))}</td>`).join("");
     return `<tr data-p2-id="${id}" class="${selected?"sel":""}">
@@ -168,8 +174,12 @@ function renderBlotter() {
       ${showMat?`<td>${p2Escape(matLabel(row.mat))}</td>`:""}
       <td><span class="p2-status" data-status="${row.status}">${P2_STATUS[row.status]}</span></td>${values}</tr>
       <tr class="p2-detail" id="${detailId}" ${expanded?"":"hidden"}>
-        <td colspan="${header.length}">${expanded?p2Detail(row):""}</td></tr>`;
-  }).join("") || `<tr><td colspan="${header.length}" class="p2-empty">선택한 기간에 표시할 공시가 없습니다.</td></tr>`;
+        <td colspan="${columnCount}">${expanded?p2Detail(row):""}</td></tr>`;
+  }).join("") || `<tr><td colspan="${columnCount}" class="p2-empty">선택한 기간에 표시할 공시가 없습니다.</td></tr>`;
+  if (competitive) {
+    syncBlotterNameWidth();
+    syncBlotterSticky();
+  }
 }
 
 function setP2Tab(type) {
