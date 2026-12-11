@@ -60,6 +60,11 @@ const {chromium} = require("playwright");
     assert((await retail.innerText()).includes("6,400"));
     await retail.getByRole("button").click();
     assert.equal(await retail.locator("xpath=following-sibling::tr[1]").getByRole("link",{name:"월간 발행실적"}).count(),1);
+    const monthlyReview = await page.evaluate(() => P2_ROWS.filter(r=>r.t==="nc1").map(r=>({
+      review:r.monthlyReview, link:r.monthlyResult, amount:r.won
+    })));
+    assert(monthlyReview.every(r=>r.review && r.link.includes("#page=")));
+    assert(monthlyReview.every(r=>!["-","–","—"].includes(r.review.raw) || r.amount==null));
 
     await page.locator(".calendar-month").selectOption("7");
     await page.locator('#calGrid button[data-p2-id="nc4:2026-08-28:국고03750-3312"]').click();

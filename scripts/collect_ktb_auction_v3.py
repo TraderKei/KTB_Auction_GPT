@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import html
 import io
+import hashlib
 import json
 import re
 import time
@@ -332,6 +333,104 @@ def safe(label, fn, default=None):
         return default
 
 
+def monthly_nc1_report(data, source):
+    """Read only the labeled I column, using date/name coordinates to keep rows aligned."""
+    entries = []
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for page in pdf.pages:
+            title = re.search(r"2026년\s*(\d+)월\s*국고채\s*발행\s*실적", page.extract_text() or "")
+            if not title:
+                continue
+            for table in page.find_tables():
+                extracted = table.extract()
+                header = extracted[0]
+                index = next((i for i, cell in enumerate(header)
+                              if cell and re.search(r"인수\s*\([ⅠI]\)", cell)), None)
+                if index is None:
+                    continue
+                cell = table.rows[0].cells[index]
+                if cell is None or not re.search(r"입찰일", str(extracted[:2])):
+                    raise ValueError("monthly I column or date header missing")
+                words = page.crop(table.bbox).extract_words()
+                names = [w for w in words if re.search(NAME, w["text"])]
+                days = [w for w in words if re.fullmatch(r"['’]?26\.\d{1,2}\.\d{1,2}\.?", w["text"])]
+                for day_word in days:
+                    nearby = [w for w in names if w["x0"] < day_word["x0"] and
+                              abs(w["top"] - day_word["top"]) < 12]
+                    values = [w["text"] for w in words if cell[0] <= w["x0"] < cell[2] and
+                              abs(w["top"] - day_word["top"]) < 2]
+                    if len(nearby) != 1 or len(values) != 1:
+                        raise ValueError("monthly row coordinates are ambiguous")
+                    name = re.search(NAME, nearby[0]["text"])[0].replace(" ", "")
+                    entries.append(dict(d=dated(day_word["text"]), nm=name, raw=values[0],
+                                        month=f"2026-{int(title[1]):02d}", page=page.page_number))
+    if not entries:
+        raise ValueError("monthly nominal I table not found")
+    return dict(source=source, sha256=hashlib.sha256(data).hexdigest(), entries=entries)
+
+
+def apply_monthly_nc1(rows, reports):
+    for row in rows:
+        if row["t"] != "nc1" or row.get("won") is not None:
+            continue
+        exact, provisional = [], []
+        for report in reports:
+            for entry in report["entries"]:
+                if entry["d"] != row["d"]:
+                    continue
+                if entry["nm"] == row["nm"]:
+                    exact.append((report, entry))
+                elif row["nm"].startswith("국고00000-") and entry["nm"][-4:] == row["nm"][-4:]:
+                    provisional.append((report, entry))
+        matches = exact or provisional
+        if len(matches) == 1:
+            report, entry = matches[0]
+            raw = entry["raw"]
+            row.update(monthlyResult=report["source"] + f'#page={entry["page"]}',
+                       monthlyReview=dict(month=entry["month"], page=entry["page"], bondName=entry["nm"],
+                                          raw=raw, match="exact" if exact else "provisionalCoupon"))
+            row["resultNote"] = f'{entry["month"]} 발행실적 · {entry["nm"]} · 비경쟁 I 원문 표기 ‘{raw}’'
+            if re.fullmatch(r"(?:\d{1,3}(?:,\d{3})+|\d+)", raw):
+                row.update(won=number(raw), status="result")
+        elif row["nm"].startswith("물가"):
+            # These reports have a separate inflation-linked table without an I column.
+            month = row["d"][:7]
+            matching_reports = [r for r in reports if any(e["month"] == month for e in r["entries"])]
+            if len(matching_reports) == 1:
+                report = matching_reports[0]
+                entry = next(e for e in report["entries"] if e["month"] == month)
+                row.update(monthlyResult=report["source"] + f'#page={entry["page"]}',
+                           monthlyReview=dict(month=month, page=entry["page"], raw=None, match="noSeparateColumn"),
+                           resultNote=f"{month} 발행실적의 물가연동국고채 표에는 비경쟁 I 실배정액 별도 열 없음")
+
+
+def reconcile_monthly_nc1(fetch, rows):
+    sources = [
+        ("MOSF_000000000078010", RAW / "hist-plan-06-MOSF_000000000078010.pdf"),
+        ("MOSF_000000000078353", RAW / "hist-plan-07-MOSF_000000000078353.pdf"),
+        ("MOSF_000000000078773", RAW / "hist-plan-08-MOSF_000000000078773.pdf"),
+        ("MOSF_000000000079143", RAW / "sep-plan-attachment.pdf"),
+        ("MOSF_000000000079518", RAW / "plan-attachment.body"),
+        ("MOSF_000000000079801", None),
+        ("MOSF_000000000080077", None),
+    ]
+    reports = []
+    for key, archived in sources:
+        source = PLAN + key
+        if archived and archived.exists():
+            data = archived.read_bytes()
+        else:
+            page = fetch.page(source, key + "-plan.html")
+            link = re.search(r'href="([^"]*?/FileDown\.do[^"]*?)"[^>]*>\s*([^<]*?\.pdf)\b', page, re.I)
+            if not link:
+                raise ValueError(f"{key}: monthly PDF missing")
+            url = MOFE + re.sub(r";jsessionid=[^?]+", "", html.unescape(link[1]))
+            data = fetch.get(url, key + "-plan.pdf")
+        reports.append(monthly_nc1_report(data, source))
+    apply_monthly_nc1(rows, reports)
+    return reports
+
+
 def collect(fetch, snapshot):
     catalog = {}
     # Recent results extend the 1–10 month source snapshot.
@@ -459,10 +558,7 @@ def collect(fetch, snapshot):
         else:
             issue_rows.extend(safe(key, lambda: issue_notice(text, title, link, published), []))
 
-    september_report = PLAN + "MOSF_000000000079518"
     for notice in issue_rows:
-        if notice["t"] == "nc1" and "2026-08-31" <= notice["d"] <= "2026-09-30":
-            notice.update(monthlyResult=september_report, resultNote="9월 발행실적의 비경쟁 I 항목은 ‘–’로 표기")
         candidates = [r for r in records if r["t"] == notice["t"] and r["d"] == notice["d"] and
                       (r["nm"] == notice["nm"] or (notice["nm"][2:7] == "00000" and r["nm"][-4:] == notice["nm"][-4:]))]
         if len(candidates) == 1:
@@ -485,12 +581,20 @@ def collect(fetch, snapshot):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--reconcile-nc1-only", action="store_true",
+                        help="Reconcile missing I amounts in the existing V3 snapshot only.")
     args = parser.parse_args()
-    snapshot = json.loads((ROOT / "data/ktb-v2-source.json").read_text(encoding="utf-8"))
-    rows, competition = collect(Fetcher(args.cache), snapshot)
     output = ROOT / "data/ktb-v3-p2.json"
-    output.write_text(json.dumps(dict(asOf=AS_OF, rows=rows, competition=competition), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"{len(rows)} saved records to {output.name}", flush=True)
+    fetch = Fetcher(args.cache)
+    if args.reconcile_nc1_only:
+        result = json.loads(output.read_text(encoding="utf-8"))
+    else:
+        snapshot = json.loads((ROOT / "data/ktb-v2-source.json").read_text(encoding="utf-8"))
+        rows, competition = collect(fetch, snapshot)
+        result = dict(asOf=AS_OF, rows=rows, competition=competition)
+    result["monthlyNc1Reports"] = reconcile_monthly_nc1(fetch, result["rows"])
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f'{len(result["rows"])} saved records to {output.name}', flush=True)
     print("\n".join(MISSING), flush=True)
 
 
