@@ -16,7 +16,7 @@ const {chromium} = require("playwright");
       header:[...document.querySelectorAll("#blotter thead th")].map(cell=>cell.innerHTML),
       rows:[...document.querySelectorAll("#blotBody tr")].flatMap(line=>{
         const record=RESULTS[+line.dataset.ridx];
-        return record?.t==="comp" ? [{code:record.code,date:record.d,
+        return record?.t==="comp" ? [{code:record.code,date:record.d,mat:record.mat,
           cells:[...line.cells].map(cell=>({text:cell.textContent.trim(),className:cell.className}))}] : [];
       })
     }));
@@ -24,7 +24,7 @@ const {chromium} = require("playwright");
       header:[...document.querySelectorAll("#p2Head th")].map(cell=>cell.innerHTML),
       rows:[...document.querySelectorAll("#blotBody tr[data-p2-id]")].map(line=>{
         const record=P2_BY_ID.get(line.dataset.p2Id);
-        return {code:record.code,date:record.d,
+        return {code:record.code,date:record.d,mat:record.mat,singleRate:record.singleRate,
           cells:[...line.cells].map(cell=>({text:cell.textContent.trim(),className:cell.className}))};
       })
     }));
@@ -32,9 +32,20 @@ const {chromium} = require("playwright");
     for (const row of v2Table.rows) {
       const current=v3Table.rows.find(candidate=>candidate.code===row.code && candidate.date===row.date);
       assert(current, row.code);
-      assert.deepEqual(current.cells,row.cells,row.code);
+      if (row.mat === "50Y") {
+        for (const index of [0,1,2,3,4,5,6,7,9,10,11,12,13])
+          assert.deepEqual(current.cells[index],row.cells[index],`${row.code} cell ${index}`);
+        assert.equal(current.cells[8].text,`${current.singleRate.toFixed(3)} 단일`);
+        for (const index of [14,15,16]) assert.equal(current.cells[index].text,"-",`${row.code} cell ${index}`);
+      } else assert.deepEqual(current.cells,row.cells,row.code);
     }
     await v2Page.close();
+    const fifty = page.locator('#blotBody tr[data-p2-id="comp:2026-12-11:MOEF:MOSF_000000000080217"]');
+    assert.equal(await fifty.locator('td').nth(8).innerText(),"3.740 단일");
+    assert.equal(await fifty.locator('td').nth(8).getAttribute('data-source'),"DERIVED");
+    for (const index of [14,15,16]) assert.equal(await fifty.locator('td').nth(index).innerText(),"-");
+    await fifty.getByRole('button').click();
+    assert((await fifty.locator('xpath=following-sibling::tr[1]').innerText()).includes("단일 낙찰금리 (%) 3.740"));
     const tabs = page.locator("#p2Tabs [role=tab]");
     assert.equal(await tabs.count(),7);
     assert(await page.evaluate(() => ["spk2","spk3","spk4"].every(id => Chart.getChart(id))));

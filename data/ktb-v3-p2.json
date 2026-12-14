@@ -6130,6 +6130,7 @@
       "hi": null,
       "lo": null,
       "wavg": null,
+      "singleRate": 3.74,
       "par": 80.0,
       "bidLo": 2.5,
       "bidHi": 3.87,

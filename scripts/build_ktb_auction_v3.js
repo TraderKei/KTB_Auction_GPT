@@ -13,11 +13,18 @@ if (!competitiveHeader || !competitiveCells) throw new Error('V2 competitive tab
 const competitiveName = '<button type="button" class="p2-expand p2-comp-name" ' +
   'aria-label="${p2Escape(r.nm)} 상세" aria-expanded="${expanded}" aria-controls="${detailId}">' +
   '${p2Escape(r.nm)}</button>';
+const wavgSource = "data-source=\"${r.demoFields?.includes('wavg')?'DEMO':'MOEF_KTB'}\"";
+const wavgValue = '${r.wavg!=null?r.wavg.toFixed(3):"-"}';
+if (!competitiveCells.includes(wavgSource) || !competitiveCells.includes(wavgValue))
+  throw new Error('V2 weighted-rate cell unavailable');
+const competitiveSingleCells = competitiveCells
+  .replace(wavgSource, "data-source=\"${r.singleRate!=null?'DERIVED':r.demoFields?.includes('wavg')?'DEMO':'MOEF_KTB'}\"")
+  .replace(wavgValue, wavgValue + '${r.singleRate!=null?` <span class="p2-single-rate" title="공표된 단일 낙찰금리">단일</span>`:""}');
 const competitiveRenderer = 'const P2_COMPETITIVE_HEAD = ' + JSON.stringify(competitiveHeader) + ';\n' +
   'function p2CompetitiveCells(r, expanded, detailId) {\n' +
   '  const a=AT[r.t], btc=r.btc, fillRate=r.fill, tail=r.tail;\n' +
   '  const bidRange=r.bidLo!=null && r.bidHi!=null ? [r.bidLo,r.bidHi] : null;\n' +
-  '  return `' + competitiveCells.replace('${r.nm}', competitiveName) + '`;\n}\n';
+  '  return `' + competitiveSingleCells.replace('${r.nm}', competitiveName) + '`;\n}\n';
 
 function replace(start, end, value) {
   const from = page.indexOf(start);
@@ -37,6 +44,7 @@ const css = `
 #blotter .p2-detail th,#blotter .p2-detail td td{position:static;padding:4px 6px}
 .p2-status{font-size:10px;white-space:nowrap}
 .p2-status[data-status="unconfirmed"]{color:var(--warn)}
+.p2-single-rate{font-size:9px;color:var(--accent);white-space:nowrap}
 .p2-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:3px 0 6px}
 .p2-meta span,.p2-links a{white-space:nowrap}
 .p2-links{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px}

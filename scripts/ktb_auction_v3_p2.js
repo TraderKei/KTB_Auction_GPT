@@ -15,7 +15,7 @@ const P2_LIST_FIELDS = {
     ["won","교환낙찰액"],["pay","차액정산일"]]
 };
 const P2_DETAIL_FIELDS = {
-  comp:[["bidLo","응찰최저금리 (%)"],["bidHi","응찰최고금리 (%)"],["lo","최저낙찰금리 (%)"],
+  comp:[["singleRate","단일 낙찰금리 (%)"],["bidLo","응찰최저금리 (%)"],["bidHi","응찰최고금리 (%)"],["lo","최저낙찰금리 (%)"],
     ["hi","최고낙찰금리 (%)"],["tail","테일 (bp)"],["spr","민평대비 (bp)"],
     ["fill","예정액 충족률 (%)"],["pay","납입일"]],
   nc1:[["period","접수기간"],["cap","배정 한도"],["won","실배정액"],
@@ -35,7 +35,7 @@ const P2_EVENT_COLUMNS = [["name","매입 종목"],["maturityDate","만기일"],
   ["partial","부분낙찰률 (%)"]];
 const P2_RECRUIT_COLUMNS = [["name","그룹별 종목코드"],["plan","예정액"],["bid","응찰액"],
   ["btc","응찰률 (%)"],["won","낙찰액"],["partial","부분낙찰률 (%)"]];
-const P2_RATE_FIELDS = new Set(["wavg","rate","bidLo","bidHi","bidAvg","low","high","lo","hi","coupon"]);
+const P2_RATE_FIELDS = new Set(["wavg","singleRate","rate","bidLo","bidHi","bidAvg","low","high","lo","hi","coupon"]);
 const P2_PERCENT_FIELDS = new Set(["btc","partial","exerciseRate","tail","spr","fill"]);
 const P2_DISCLOSURE = "https://mofe.go.kr/st/fnancstats/detailTbFnancstatsView.do?bbsId=MOSFBBS_000000000049&menuNo=6050300&searchSn=";
 const p2Escape = value => String(value ?? "").replace(/[&<>"']/g, ch =>
@@ -49,14 +49,21 @@ function p2Maturity(name) {
 function p2Competitive(base) {
   const code = base.source_ref?.match(/MOSF_\d+/)?.[0];
   const bidRange = BID_RATE_RANGE_BY_CODE[base.code];
+  const singleRate = base.mat === "50Y" && base.won != null
+    ? base.singleRate ?? base.published ??
+      (base.hi != null && base.hi === base.wavg && base.hi === base.lo ? base.hi : null)
+    : null;
   const status = base.notice === "monthly" && base.d >= P2_SNAPSHOT.asOf ? "monthly"
     : base.notice || base.planned ? (base.d < P2_SNAPSHOT.asOf ? "unconfirmed" : "announced") : "result";
   return {...base, base, status, id:`comp:${base.d}:${base.code ?? base.nm}`,
+    singleRate, wavg:base.mat === "50Y" ? singleRate : base.wavg,
+    hi:base.mat === "50Y" ? null : base.hi, lo:base.mat === "50Y" ? null : base.lo,
     result:code ? P2_DISCLOSURE + code : null, time:base.bidTime,
     btc:base.plan > 0 && base.bid != null ? base.bid / base.plan * 100 : null,
     fill:base.plan > 0 && base.won != null ? base.won / base.plan * 100 : null,
     bidLo:base.bidLo ?? bidRange?.[0], bidHi:base.bidHi ?? bidRange?.[1], partial:base.par,
-    tail:base.hi != null && base.wavg != null ? (base.hi - base.wavg) * 100 : null};
+    tail:base.mat !== "50Y" && base.hi != null && base.wavg != null
+      ? (base.hi - base.wavg) * 100 : null};
 }
 
 function p2Enrich(row) {

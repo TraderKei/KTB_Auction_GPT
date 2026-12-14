@@ -294,12 +294,15 @@ def parse_competitive(text, key, day):
     if not name or plan is None or won is None:
         raise ValueError("competitive result missing name, plan or amount")
     band = re.search(r"응찰금리\s*:\s*([\d.]+)\s*[~∼]\s*([\d.]+)%", text)
+    single_rate = (match_value(r"(?<!평균)낙찰금리\s*:\s*([\d.]+)%", text, float)
+                   if name[1] == "50" else None)
     source_ref = "MOEF:" + key
     return dict(d=day, t="comp", nm=name[2].replace(" ", ""), mat=name[1] + "Y", plan=plan, won=won,
                 bid=match_value(r"응찰금액\s*:\s*" + QTY + r"\s*억원", text, number),
                 hi=match_value(r"최고낙찰금리\s*:\s*([\d.]+)%", text, float),
                 lo=match_value(r"최저낙찰금리\s*:\s*([\d.]+)%", text, float),
                 wavg=match_value(r"가중평균낙찰금리\s*:\s*([\d.]+)%", text, float),
+                singleRate=single_rate,
                 par=match_value(r"부분낙찰률\s*:\s*([\d.]+)%", text, float),
                 bidLo=float(band[1]) if band else None, bidHi=float(band[2]) if band else None,
                 bidTime=match_value(r"(\d{1,2}:\d{2}\s*[~∼]\s*\d{1,2}:\d{2})", text),
