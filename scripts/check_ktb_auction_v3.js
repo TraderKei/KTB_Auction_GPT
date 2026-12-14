@@ -40,6 +40,13 @@ const {chromium} = require("playwright");
       } else assert.deepEqual(current.cells,row.cells,row.code);
     }
     await v2Page.close();
+    const spreadExamples = await page.evaluate(() => P2_ROWS.filter(row=>row.t==="comp" && row.won!=null)
+      .map(row=>({date:row.d,mat:row.mat,spread:row.spr,demo:row.demoFields?.includes("spr")})));
+    assert(spreadExamples.every(row=>Number.isFinite(row.spread) && row.spread>=-1.8 && row.spread<=2.2));
+    for (const date of ["2026-12-07","2026-12-11"])
+      assert(spreadExamples.some(row=>row.date===date && row.demo));
+    assert((await page.locator("#calSummary").innerText()).includes("비경쟁인수 옵션 미시행"));
+    assert.equal(await page.locator("#calSummary a").count(),1);
     const fifty = page.locator('#blotBody tr[data-p2-id="comp:2026-12-11:MOEF:MOSF_000000000080217"]');
     assert.equal(await fifty.locator('td').nth(8).innerText(),"3.740 단일");
     assert.equal(await fifty.locator('td').nth(8).getAttribute('data-source'),"DERIVED");

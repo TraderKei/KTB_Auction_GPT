@@ -79,6 +79,17 @@ replace('["입찰 완료",r=>!r.notice&&!r.planned&&!r.synthetic],', null,
 replace('["공고된 예정",r=>r.notice==="announced"||(!r.notice&&r.planned)],', null,
   '["공고",r=>r.status==="announced"],\n    ["월간 실적 대조 완료",r=>r.status==="monthlyReviewed"],\n    ["결과 미확인",r=>r.status==="unconfirmed"],');
 replace('["월간 계획",r=>r.notice==="monthly"]', null, '["월간 계획",r=>r.status==="monthly"]');
+replace('  document.getElementById("calSummary").textContent = summary.join(" · ") || "일정 없음";', null,
+  `  const calSummary = document.getElementById("calSummary");
+  calSummary.textContent = summary.join(" · ") || "일정 없음";
+  if (ymPrefix.startsWith("2026-12") && !P2_ROWS.some(row=>row.d.startsWith("2026-12") &&
+      ["nc1","nc2","nc3","nc4"].includes(row.t) && row.status!=="notHeld")) {
+    const source = document.createElement("a");
+    source.href = "https://www.mofe.go.kr/nw/nes/detailNesDtaView.do?menuNo=4010100&searchBbsId1=MOSFBBS_000000000028&searchNttId1=MOSF_000000000080077";
+    source.target = "_blank"; source.rel = "noopener";
+    source.textContent = "비경쟁인수 옵션 미시행(공식 계획)";
+    calSummary.append(" · ",source);
+  }`);
 replace('      const status = r.notice===', '    });\n    if(evs.length)', `      const status = P2_STATUS[r.status];
       const stateClass = r.status==="monthly" ? "monthly" : r.status==="announced" ? "planned" : "";
       const description = [a.ko,r.nm,r.d,status].join(" · ");
@@ -94,7 +105,17 @@ const data = JSON.stringify(snapshot).replace(/[<\u2028\u2029]/g, char =>
   '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 replace('const RESULTS = V2.results.concat(RECENT_RESULTS);', null,
   'const P2_SNAPSHOT = ' + data + ';\n' +
-  'const RESULTS = V2.results.concat(RECENT_RESULTS, P2_SNAPSHOT.competition ?? []);');
+  `const RESULTS = V2.results.concat(RECENT_RESULTS, P2_SNAPSHOT.competition ?? []);
+/* Missing competitive spreads are deterministic screen examples, never observed KOFIA yields. */
+RESULTS.filter(row=>row.t==="comp").forEach((row,index)=>{
+  if (row.spr!=null || !(row.plan>0) || row.bid==null || row.won==null) return;
+  const btc=row.bid/row.plan;
+  const tailBp=row.hi!=null && row.wavg!=null ? (row.hi-row.wavg)*100 : 0;
+  row.spr=+Math.max(-1.8,Math.min(2.2,
+    0.6-0.7*(btc-2.5)+0.15*tailBp+0.12*Math.sin(index*1.7))).toFixed(1);
+  row.demoFields ??= [];
+  if (!row.demoFields.includes("spr")) row.demoFields.push("spr");
+});`);
 replace('/* ---------- P2 블로터 ---------- */', '/* 선택 회차 이전의 확정 경쟁입찰만 비교한다.', '');
 page = page.replace('wireFilterGroup("typeFilter", "t", activeTypes);', 'initP2Tabs();');
 replace('    const record=+e.dataset.ridx', '  const a = r && AT[r.t];', `    e.classList.toggle("selected",e.dataset.p2Id===selectedAuction?.id);
