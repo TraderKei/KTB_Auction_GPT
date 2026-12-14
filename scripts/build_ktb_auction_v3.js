@@ -33,7 +33,8 @@ function replace(start, end, value) {
 
 const css = `
 #p2Tabs{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
-#p2Tabs button{font:inherit;white-space:nowrap;padding:5px 8px;border-radius:3px}
+#p2Tabs button{font:inherit;white-space:nowrap;padding:2px 8px;border-radius:3px}
+#scr-auc #aucBlotterPanel .rangesel select{font-size:11px}
 #scr-auc #aucBlotterPanel #p2Tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 #blotter .p2-expand{color:var(--accent);background:none;border:none;cursor:pointer;padding:1px 3px}
 #blotter .p2-comp-name{color:inherit;font:inherit;padding:0;text-align:inherit}
