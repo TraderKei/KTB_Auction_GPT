@@ -10,9 +10,7 @@ const p2Script = read('scripts/ktb_auction_v3_p2.js');
 const competitiveHeader = page.match(/<table class="blot" id="blotter">\s*<thead>([\s\S]*?)<\/thead>/)?.[1];
 const competitiveCells = page.match(/function renderBlotter\(\)[\s\S]*?tr.innerHTML = `([\s\S]*?)`;/)?.[1];
 if (!competitiveHeader || !competitiveCells) throw new Error('V2 competitive table unavailable');
-const competitiveName = '<button type="button" class="p2-expand p2-comp-name" ' +
-  'aria-label="${p2Escape(r.nm)} 상세" aria-expanded="${expanded}" aria-controls="${detailId}">' +
-  '${p2Escape(r.nm)}</button>';
+const competitiveName = '${p2Escape(r.nm)}';
 const wavgSource = "data-source=\"${r.demoFields?.includes('wavg')?'DEMO':'MOEF_KTB'}\"";
 const wavgValue = '${r.wavg!=null?r.wavg.toFixed(3):"-"}';
 if (!competitiveCells.includes(wavgSource) || !competitiveCells.includes(wavgValue))
@@ -21,7 +19,7 @@ const competitiveSingleCells = competitiveCells
   .replace(wavgSource, "data-source=\"${r.singleRate!=null?'DERIVED':r.demoFields?.includes('wavg')?'DEMO':'MOEF_KTB'}\"")
   .replace(wavgValue, wavgValue + '${r.singleRate!=null?` <span class="p2-single-rate" title="공표된 단일 낙찰금리">단일</span>`:""}');
 const competitiveRenderer = 'const P2_COMPETITIVE_HEAD = ' + JSON.stringify(competitiveHeader) + ';\n' +
-  'function p2CompetitiveCells(r, expanded, detailId) {\n' +
+  'function p2CompetitiveCells(r) {\n' +
   '  const a=AT[r.t], btc=r.btc, fillRate=r.fill, tail=r.tail;\n' +
   '  const bidRange=r.bidLo!=null && r.bidHi!=null ? [r.bidLo,r.bidHi] : null;\n' +
   '  return `' + competitiveSingleCells.replace('${r.nm}', competitiveName) + '`;\n}\n';
@@ -81,15 +79,7 @@ replace('["공고된 예정",r=>r.notice==="announced"||(!r.notice&&r.planned)],
 replace('["월간 계획",r=>r.notice==="monthly"]', null, '["월간 계획",r=>r.status==="monthly"]');
 replace('  document.getElementById("calSummary").textContent = summary.join(" · ") || "일정 없음";', null,
   `  const calSummary = document.getElementById("calSummary");
-  calSummary.textContent = summary.join(" · ") || "일정 없음";
-  if (ymPrefix.startsWith("2026-12") && !P2_ROWS.some(row=>row.d.startsWith("2026-12") &&
-      ["nc1","nc2","nc3","nc4"].includes(row.t) && row.status!=="notHeld")) {
-    const source = document.createElement("a");
-    source.href = "https://www.mofe.go.kr/nw/nes/detailNesDtaView.do?menuNo=4010100&searchBbsId1=MOSFBBS_000000000028&searchNttId1=MOSF_000000000080077";
-    source.target = "_blank"; source.rel = "noopener";
-    source.textContent = "비경쟁인수 옵션 미시행(공식 계획)";
-    calSummary.append(" · ",source);
-  }`);
+  calSummary.textContent = summary.join(" · ") || "일정 없음";`);
 replace('      const status = r.notice===', '    });\n    if(evs.length)', `      const status = P2_STATUS[r.status];
       const stateClass = r.status==="monthly" ? "monthly" : r.status==="announced" ? "planned" : "";
       const description = [a.ko,r.nm,r.d,status].join(" · ");

@@ -15,9 +15,6 @@ const P2_LIST_FIELDS = {
     ["won","교환낙찰액"],["pay","차액정산일"]]
 };
 const P2_DETAIL_FIELDS = {
-  comp:[["singleRate","단일 낙찰금리 (%)"],["bidLo","응찰최저금리 (%)"],["bidHi","응찰최고금리 (%)"],["lo","최저낙찰금리 (%)"],
-    ["hi","최고낙찰금리 (%)"],["tail","테일 (bp)"],["spr","민평대비 (bp)"],
-    ["fill","예정액 충족률 (%)"],["pay","납입일"]],
   nc1:[["period","접수기간"],["cap","배정 한도"],["won","실배정액"],
     ["rateBasis","적용금리 기준"],["pay","납입일"],["monthlyReviewType","월간 실적 대조 결과"],
     ["resultNote","발행실적 표기"]],
@@ -167,11 +164,7 @@ function renderBlotter() {
   body.innerHTML = rows.map(row => {
     const id = p2Escape(row.id), expanded = row.id === p2Expanded, selected = row.id === selectedAuction?.id;
     const detailId = p2Escape("p2-detail-" + encodeURIComponent(row.id));
-    if (competitive) {
-      return `<tr data-p2-id="${id}" class="${selected?"sel":""}">${p2CompetitiveCells(row,expanded,detailId)}</tr>
-        <tr class="p2-detail" id="${detailId}" ${expanded?"":"hidden"}>
-          <td colspan="${columnCount}">${expanded?p2Detail(row):""}</td></tr>`;
-    }
+    if (competitive) return `<tr data-p2-id="${id}" class="${selected?"sel":""}">${p2CompetitiveCells(row)}</tr>`;
     const values = fields.map(([field]) => `<td>${p2Escape(field === "targets" && row.targetCount != null
       ? `${row.targetCount}종목` : p2Value(field, row[field]))}</td>`).join("");
     return `<tr data-p2-id="${id}" class="${selected?"sel":""}">
@@ -205,7 +198,7 @@ function initP2Tabs() {
       data-type="${type}" aria-controls="p2Panel">${label}</button>`).join("");
   const changeTab = button => {
     setP2Tab(button.dataset.type);
-    p2Expanded = selectedAuction?.t === p2Active ? selectedAuction.id : null;
+    p2Expanded = selectedAuction?.t === p2Active && p2Active !== "comp" ? selectedAuction.id : null;
     renderBlotter();
   };
   tabs.addEventListener("click", event => {
@@ -226,7 +219,7 @@ function initP2Tabs() {
     const line = event.target.closest("tr[data-p2-id]");
     if (!line) return;
     const row = P2_BY_ID.get(line.dataset.p2Id);
-    p2Expanded = p2Expanded === row.id ? null : row.id;
+    p2Expanded = row.t === "comp" ? null : p2Expanded === row.id ? null : row.id;
     renderAucKPI(row);
     renderBlotter();
     if (event.target.closest("button")) p2RowElement(row)?.querySelector("button").focus({preventScroll:true});
@@ -251,7 +244,7 @@ function revealBlotterRecord(row) {
   chips.forEach(chip => chip.classList.toggle("on",activeMats.has(chip.dataset.m)));
   document.querySelector("#matFilter .chip-all").classList.toggle("on",chips.every(chip => chip.classList.contains("on")));
   setP2Tab(row.t);
-  p2Expanded = row.id;
+  p2Expanded = row.t === "comp" ? null : row.id;
   renderAucKPI(row);
   renderBlotter();
   const element = p2RowElement(row);
@@ -259,6 +252,6 @@ function revealBlotterRecord(row) {
   if (element && scroller) {
     const current = element.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
     if (current.top < frame.top || current.bottom > frame.bottom) scroller.scrollTop += current.top - frame.top;
-    element.querySelector("button").focus({preventScroll:true});
+    element.querySelector("button")?.focus({preventScroll:true});
   }
 }

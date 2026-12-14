@@ -45,14 +45,23 @@ const {chromium} = require("playwright");
     assert(spreadExamples.every(row=>Number.isFinite(row.spread) && row.spread>=-1.8 && row.spread<=2.2));
     for (const date of ["2026-12-07","2026-12-11"])
       assert(spreadExamples.some(row=>row.date===date && row.demo));
-    assert((await page.locator("#calSummary").innerText()).includes("비경쟁인수 옵션 미시행"));
-    assert.equal(await page.locator("#calSummary a").count(),1);
+    assert(!(await page.locator("#calSummary").innerText()).includes("비경쟁인수 옵션 미시행"));
+    assert.equal(await page.locator("#calSummary a").count(),0);
     const fifty = page.locator('#blotBody tr[data-p2-id="comp:2026-12-11:MOEF:MOSF_000000000080217"]');
     assert.equal(await fifty.locator('td').nth(8).innerText(),"3.740 단일");
     assert.equal(await fifty.locator('td').nth(8).getAttribute('data-source'),"DERIVED");
     for (const index of [14,15,16]) assert.equal(await fifty.locator('td').nth(index).innerText(),"-");
-    await fifty.getByRole('button').click();
-    assert((await fifty.locator('xpath=following-sibling::tr[1]').innerText()).includes("단일 낙찰금리 (%) 3.740"));
+    await fifty.click();
+    assert.equal(await page.locator('#blotBody tr.p2-detail').count(),0);
+    assert.equal(await fifty.getByRole('button').count(),0);
+    assert.equal(await page.locator('#blotBody tr.sel').count(),1);
+    assert((await page.locator('#spotPartialHelp').innerText()).includes('최고금리 배정액 ÷ 최고금리 응찰액'));
+    const fiftyTail = await page.evaluate(() => ({
+      raw:RESULTS.find(row=>row.d==='2026-11-13' && row.mat==='50Y'),
+      points:kpiTrendRefs.spk3?.data.datasets.flatMap(dataset=>dataset.data.filter(point=>point.auction?.d==='2026-11-13'))
+    }));
+    assert.equal(fiftyTail.raw.hi,4.04);
+    assert(fiftyTail.points.every(point=>point.y==null));
     const tabs = page.locator("#p2Tabs [role=tab]");
     assert.equal(await tabs.count(),7);
     assert(await page.evaluate(() => ["spk2","spk3","spk4"].every(id => Chart.getChart(id))));

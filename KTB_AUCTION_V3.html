@@ -610,7 +610,7 @@ table.blot .stick-2{max-width:none;overflow:visible;white-space:normal;min-width
       <div class="spot-grid" aria-label="선택 입찰 Spot 지표">
         <div class="spot-card"><div class="spot-head"><div class="spot-label">응찰률</div><span class="spot-new-tag" id="spotBtcNewTag" hidden>신규종목</span><button type="button" class="spot-info" aria-label="응찰률 설명" aria-describedby="spotBtcHelp">!<span class="spot-tooltip" id="spotBtcHelp" role="tooltip">선택 종목의 응찰액 ÷ 발행예정액 × 100. 직전 동일 종목 입찰과 비교합니다. 신규 종목의 첫 입찰은 직전 입찰일의 기존 종목과 비교합니다.</span></button></div><div class="spot-value" id="spotBtc" data-field="auc.bid_to_cover" data-source="DERIVED">—</div><div class="spot-sub" id="spotBtcCompare">직전 입찰 비교값 없음</div></div>
         <div class="spot-card"><div class="spot-head"><div class="spot-label">가중평균낙찰금리</div><span class="spot-new-tag" id="spotWavgNewTag" hidden>신규종목</span><button type="button" class="spot-info" aria-label="가중평균낙찰금리 설명" aria-describedby="spotWavgHelp">!<span class="spot-tooltip" id="spotWavgHelp" role="tooltip">낙찰 금리의 가중평균입니다. 직전 동일 종목 입찰과 비교하고, 신규 종목의 첫 입찰은 직전 입찰일의 기존 종목과 비교합니다.</span></button></div><div class="spot-value" id="spotWavg" data-field="auc.wavg_rate" data-source="MOEF_KTB">—</div><div class="spot-sub" id="spotWavgCompare">직전 입찰 비교값 없음</div></div>
-        <div class="spot-card"><div class="spot-head"><div class="spot-label">부분낙찰률</div><span class="spot-new-tag" id="spotPartialNewTag" hidden>신규종목</span><button type="button" class="spot-info" aria-label="부분낙찰률 설명" aria-describedby="spotPartialHelp">!<span class="spot-tooltip" id="spotPartialHelp" role="tooltip">공시된 부분낙찰률입니다. 직전 동일 종목 입찰과 비교하고, 신규 종목의 첫 입찰은 직전 입찰일의 기존 종목과 비교합니다.</span></button></div><div class="spot-value" id="spotPartial" data-field="auc.partial_alloc_rate" data-source="MOEF_KTB">—</div><div class="spot-sub" id="spotPartialCompare">직전 입찰 비교값 없음</div></div>
+        <div class="spot-card"><div class="spot-head"><div class="spot-label">부분낙찰률</div><span class="spot-new-tag" id="spotPartialNewTag" hidden>신규종목</span><button type="button" class="spot-info" aria-label="부분낙찰률 설명" aria-describedby="spotPartialHelp">!<span class="spot-tooltip" id="spotPartialHelp" role="tooltip">부분낙찰률은 최고낙찰금리에서 응찰한 금액 중 실제 배정된 금액의 비율(최고금리 배정액 ÷ 최고금리 응찰액 × 100)입니다. 공시값을 표시합니다. 직전 동일 종목 입찰과 비교하고, 신규 종목의 첫 입찰은 직전 입찰일의 기존 종목과 비교합니다.</span></button></div><div class="spot-value" id="spotPartial" data-field="auc.partial_alloc_rate" data-source="MOEF_KTB">—</div><div class="spot-sub" id="spotPartialCompare">직전 입찰 비교값 없음</div></div>
         <div class="spot-card"><div class="spot-head"><div class="spot-label">테일</div><span class="spot-new-tag" id="spotTailNewTag" hidden>신규종목</span><button type="button" class="spot-info" aria-label="테일 설명" aria-describedby="spotTailHelp">!<span class="spot-tooltip" id="spotTailHelp" role="tooltip">최고낙찰금리 − 가중평균낙찰금리. 직전 동일 종목 입찰과 비교하고, 신규 종목의 첫 입찰은 직전 입찰일의 기존 종목과 비교합니다.</span></button></div><div class="spot-value" id="spotTail" data-field="auc.tail" data-source="DERIVED">—</div><div class="spot-sub" id="spotTailCompare">직전 입찰 비교값 없음</div></div>
         <div class="spot-card"><div class="spot-head"><div class="spot-label">응찰금리범위</div><span class="spot-new-tag" id="spotBidRangeNewTag" hidden>신규종목</span><button type="button" class="spot-info" aria-label="응찰금리범위 설명" aria-describedby="spotBidRangeHelp">!<span class="spot-tooltip" id="spotBidRangeHelp" role="tooltip">응찰최고금리 − 응찰최저금리. 직전 동일 종목 입찰과 비교하고, 신규 종목의 첫 입찰은 직전 입찰일의 기존 종목과 비교합니다.</span></button></div><div class="spot-value" id="spotBidRange" data-field="auc.bid_rate_range" data-source="DERIVED">—</div><div class="spot-sub" id="spotBidRangeCompare">직전 입찰 비교값 없음</div></div>
       </div>
@@ -1136,12 +1136,12 @@ const CAL_SCHEDULE = [
 ];
 
 const P2_COMPETITIVE_HEAD = "<tr>\n            <th class=\"l stick stick-1\">입찰일</th><th class=\"l stick stick-2\">종목명</th><th class=\"stick stick-3\">만기</th>\n            <th class=\"l\">유형</th>\n            <th>발행<br>예정액</th><th>응찰액</th><th>응찰률</th><th>낙찰액</th>\n            <th>가중평균<br>낙찰금리</th><th>민평대비</th><th>부분낙찰률</th>\n            <th>예정액<br>충족률</th><th>응찰최저<br>금리</th><th>응찰최고<br>금리</th><th>테일</th><th>최고낙찰<br>금리</th><th>최저낙찰<br>금리</th>\n          </tr>";
-function p2CompetitiveCells(r, expanded, detailId) {
+function p2CompetitiveCells(r) {
   const a=AT[r.t], btc=r.btc, fillRate=r.fill, tail=r.tail;
   const bidRange=r.bidLo!=null && r.bidHi!=null ? [r.bidLo,r.bidHi] : null;
   return `
       <td class="l stick stick-1" data-field="auc.bid_date" data-source="MOEF_KTB" data-freq="발행공고 T-3일">${r.d}</td>
-      <td class="l stick stick-2" data-field="bond.name" data-source="MOEF_KTB" data-freq="발행공고 T-3일"><button type="button" class="p2-expand p2-comp-name" aria-label="${p2Escape(r.nm)} 상세" aria-expanded="${expanded}" aria-controls="${detailId}">${p2Escape(r.nm)}</button></td>
+      <td class="l stick stick-2" data-field="bond.name" data-source="MOEF_KTB" data-freq="발행공고 T-3일">${p2Escape(r.nm)}</td>
       <td class="stick stick-3" data-field="bond.maturity" data-source="MOEF_KTB" data-freq="발행공고 T-3일">${matLabel(r.mat)}</td>
       <td class="l"><span class="at ${a.cls}" data-field="auc.type" data-source="MOEF_KTB" data-freq="발행공고 T-3일">${a.short}</span></td>
        <td data-field="auc.plan_amt" data-source="MOEF_KTB" data-freq="발행공고 T-3일">${r.plan!=null?fmt(r.plan):"-"}</td>
@@ -1175,9 +1175,6 @@ const P2_LIST_FIELDS = {
     ["won","교환낙찰액"],["pay","차액정산일"]]
 };
 const P2_DETAIL_FIELDS = {
-  comp:[["singleRate","단일 낙찰금리 (%)"],["bidLo","응찰최저금리 (%)"],["bidHi","응찰최고금리 (%)"],["lo","최저낙찰금리 (%)"],
-    ["hi","최고낙찰금리 (%)"],["tail","테일 (bp)"],["spr","민평대비 (bp)"],
-    ["fill","예정액 충족률 (%)"],["pay","납입일"]],
   nc1:[["period","접수기간"],["cap","배정 한도"],["won","실배정액"],
     ["rateBasis","적용금리 기준"],["pay","납입일"],["monthlyReviewType","월간 실적 대조 결과"],
     ["resultNote","발행실적 표기"]],
@@ -1327,11 +1324,7 @@ function renderBlotter() {
   body.innerHTML = rows.map(row => {
     const id = p2Escape(row.id), expanded = row.id === p2Expanded, selected = row.id === selectedAuction?.id;
     const detailId = p2Escape("p2-detail-" + encodeURIComponent(row.id));
-    if (competitive) {
-      return `<tr data-p2-id="${id}" class="${selected?"sel":""}">${p2CompetitiveCells(row,expanded,detailId)}</tr>
-        <tr class="p2-detail" id="${detailId}" ${expanded?"":"hidden"}>
-          <td colspan="${columnCount}">${expanded?p2Detail(row):""}</td></tr>`;
-    }
+    if (competitive) return `<tr data-p2-id="${id}" class="${selected?"sel":""}">${p2CompetitiveCells(row)}</tr>`;
     const values = fields.map(([field]) => `<td>${p2Escape(field === "targets" && row.targetCount != null
       ? `${row.targetCount}종목` : p2Value(field, row[field]))}</td>`).join("");
     return `<tr data-p2-id="${id}" class="${selected?"sel":""}">
@@ -1365,7 +1358,7 @@ function initP2Tabs() {
       data-type="${type}" aria-controls="p2Panel">${label}</button>`).join("");
   const changeTab = button => {
     setP2Tab(button.dataset.type);
-    p2Expanded = selectedAuction?.t === p2Active ? selectedAuction.id : null;
+    p2Expanded = selectedAuction?.t === p2Active && p2Active !== "comp" ? selectedAuction.id : null;
     renderBlotter();
   };
   tabs.addEventListener("click", event => {
@@ -1386,7 +1379,7 @@ function initP2Tabs() {
     const line = event.target.closest("tr[data-p2-id]");
     if (!line) return;
     const row = P2_BY_ID.get(line.dataset.p2Id);
-    p2Expanded = p2Expanded === row.id ? null : row.id;
+    p2Expanded = row.t === "comp" ? null : p2Expanded === row.id ? null : row.id;
     renderAucKPI(row);
     renderBlotter();
     if (event.target.closest("button")) p2RowElement(row)?.querySelector("button").focus({preventScroll:true});
@@ -1411,7 +1404,7 @@ function revealBlotterRecord(row) {
   chips.forEach(chip => chip.classList.toggle("on",activeMats.has(chip.dataset.m)));
   document.querySelector("#matFilter .chip-all").classList.toggle("on",chips.every(chip => chip.classList.contains("on")));
   setP2Tab(row.t);
-  p2Expanded = row.id;
+  p2Expanded = row.t === "comp" ? null : row.id;
   renderAucKPI(row);
   renderBlotter();
   const element = p2RowElement(row);
@@ -1419,7 +1412,7 @@ function revealBlotterRecord(row) {
   if (element && scroller) {
     const current = element.getBoundingClientRect(), frame = scroller.getBoundingClientRect();
     if (current.top < frame.top || current.bottom > frame.bottom) scroller.scrollTop += current.top - frame.top;
-    element.querySelector("button").focus({preventScroll:true});
+    element.querySelector("button")?.focus({preventScroll:true});
   }
 }
 
@@ -1446,14 +1439,6 @@ function renderCal(){
   const summary = counts.map(([label,test])=>[label,monthEvents.filter(test).length]).filter(([,count])=>count).map(([label,count])=>`${label} ${count}건`);
   const calSummary = document.getElementById("calSummary");
   calSummary.textContent = summary.join(" · ") || "일정 없음";
-  if (ymPrefix.startsWith("2026-12") && !P2_ROWS.some(row=>row.d.startsWith("2026-12") &&
-      ["nc1","nc2","nc3","nc4"].includes(row.t) && row.status!=="notHeld")) {
-    const source = document.createElement("a");
-    source.href = "https://www.mofe.go.kr/nw/nes/detailNesDtaView.do?menuNo=4010100&searchBbsId1=MOSFBBS_000000000028&searchNttId1=MOSF_000000000080077";
-    source.target = "_blank"; source.rel = "noopener";
-    source.textContent = "비경쟁인수 옵션 미시행(공식 계획)";
-    calSummary.append(" · ",source);
-  }
   g.setAttribute("aria-label",`${viewYear}년 ${viewMonth+1}월 국고채 입찰 일정`);
   let html = "";
   /* 동적 계산: 해당 월 1일의 요일, 총 일수 */
@@ -1522,7 +1507,7 @@ function auctionMetric(r,metric){
   if(metric==="btc") return r.plan>0 && r.bid!=null && !r.demoFields?.includes("bid") ? r.bid/r.plan*100 : null;
   if(metric==="wavg") return r.wavg!=null ? r.wavg : null;
   if(metric==="partial") return r.par!=null && !r.demoFields?.includes("par") ? r.par : null;
-  if(metric==="tail") return r.hi!=null && r.wavg!=null && !r.demoFields?.includes("hi") && !r.demoFields?.includes("wavg") ? (r.hi-r.wavg)*100 : null;
+  if(metric==="tail") return r.mat!=="50Y" && r.hi!=null && r.wavg!=null && !r.demoFields?.includes("hi") && !r.demoFields?.includes("wavg") ? (r.hi-r.wavg)*100 : null;
   if(metric==="range"){
     const bounds=BID_RATE_RANGE_BY_CODE[r.code];
     return bounds ? (bounds[1]-bounds[0])*100 : null;
