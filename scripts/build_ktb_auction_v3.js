@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 let page = read('KTB_AUCTION_V2.html');
-const snapshot = JSON.parse(read('data/ktb-v3-p2.json'));
+const snapshot = JSON.parse(fs.readFileSync(process.argv[2] || path.join(root, 'data/ktb-v3-p2.json'), 'utf8'));
 const p2Script = read('scripts/ktb_auction_v3_p2.js');
 // Use V2's actual header and cell template so competitive display stays in sync.
 const competitiveHeader = page.match(/<table class="blot" id="blotter">\s*<thead>([\s\S]*?)<\/thead>/)?.[1];
@@ -45,10 +45,19 @@ const css = `
 replace('</style>', null, css + '</style>');
 replace('<title>', '</title>', '<title>KTB TERMINAL V3 — 국고채 발행·입찰 정보단말');
 replace('let activeTypes = new Set(Object.keys(AT));', null, '');
-replace('const TODAY = { y:2026, m:11, d:3 };', null, 'const TODAY = { y:2026, m:11, d:11 };');
+const today = new Date();
+replace('const TODAY = { y:2026, m:11, d:3 };', null,
+  `const TODAY = { y:${today.getFullYear()}, m:${today.getMonth()}, d:${today.getDate()} };\n` +
+  'const currentMonth = TODAY.y+"-"+String(TODAY.m+1).padStart(2,"0");\n' +
+  'const latestP2Month = P2_SNAPSHOT.rows.map(row=>row.d.slice(0,7)).sort().at(-1) || currentMonth;\n' +
+  'const maxMonth = latestP2Month > currentMonth ? latestP2Month : currentMonth;\n' +
+  'const DATA_MAX = {y:+maxMonth.slice(0,4),m:+maxMonth.slice(5,7)-1};');
 replace('            /* 공시 확인일 2026-12-03 — 0-based month */', null, '            /* 0-based month */');
 replace('const BLOT_MONTHS = [...new Set(RESULTS.map(r=>r.d.slice(0,7)))].sort();', null,
-  'const BLOT_MONTHS = Array.from({length:12}, (_, index)=>ymStr(2026,index));');
+  'const BLOT_MONTHS = Array.from({length:(DATA_MAX.y-2026)*12+DATA_MAX.m+1}, (_, index)=>ymStr(2026+Math.floor(index/12),index%12));');
+page = page.replaceAll('max = asIdx(TODAY)', 'max = asIdx(DATA_MAX)')
+  .replaceAll('max = TODAY.y*12+TODAY.m', 'max = DATA_MAX.y*12+DATA_MAX.m')
+  .replaceAll('TODAY.y-DATA_MIN.y+1', 'DATA_MAX.y-DATA_MIN.y+1');
 replace('        <div class="filtergrp" id="typeFilter">', '        <div class="filtergrp" id="matFilter">',
   '        <div id="p2Tabs" role="tablist" aria-label="입찰 유형"></div>\n');
 replace('>입찰 결과 블로터</h3>', null, '>입찰 공고·결과 블로터</h3>');
@@ -92,4 +101,4 @@ page = page.replaceAll('KTB TERMINAL v2', 'KTB TERMINAL v3')
   .replace('v2 데이터 기준 ·', 'v3 공시 스냅샷 ·')
   .replace('id="v2-source-banner"', 'id="v3-source-banner"');
 replace('/* ---------- P1 캘린더 ---------- */', null, competitiveRenderer + p2Script + '\n');
-fs.writeFileSync(path.join(root, 'KTB_AUCTION_V3.html'), page);
+fs.writeFileSync(process.argv[3] || path.join(root, 'KTB_AUCTION_V3.html'), page);

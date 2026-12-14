@@ -22,7 +22,7 @@ MOFE = "https://mofe.go.kr"
 BBS = "MOSFBBS_000000000049"
 DETAIL = f"{MOFE}/st/fnancstats/detailTbFnancstatsView.do?bbsId={BBS}&menuNo=6050300&searchSn="
 PLAN = f"{MOFE}/nw/nes/detailNesDtaView.do?menuNo=4010100&searchBbsId1=MOSFBBS_000000000028&searchNttId1="
-AS_OF = "2026-12-11"
+AS_OF = date.today().isoformat()
 NAME = r"(?:국고|물가)\s*\d{5}-\d{4}"
 FULL_NAME = NAME + r"(?:-L?\d{1,4})?"
 QTY = r"([\d,]+)"
@@ -632,12 +632,14 @@ def collect(fetch, snapshot):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=Path)
+    parser.add_argument("--output", type=Path, default=ROOT / "data/ktb-v3-p2.json")
+    parser.add_argument("--strict", action="store_true", help="Fail if any official source cannot be read.")
     parser.add_argument("--reconcile-nc1-only", action="store_true",
                         help="Reconcile missing I amounts in the existing V3 snapshot only.")
     parser.add_argument("--reconcile-nc23-only", action="store_true",
                         help="Reconcile pending II/III options against official result disclosures.")
     args = parser.parse_args()
-    output = ROOT / "data/ktb-v3-p2.json"
+    output = args.output
     fetch = Fetcher(args.cache)
     if args.reconcile_nc1_only or args.reconcile_nc23_only:
         result = json.loads(output.read_text(encoding="utf-8"))
@@ -645,12 +647,15 @@ def main():
         snapshot = json.loads((ROOT / "data/ktb-v2-source.json").read_text(encoding="utf-8"))
         rows, competition = collect(fetch, snapshot)
         result = dict(asOf=AS_OF, rows=rows, competition=competition)
+        result["nc23Reconciliation"] = reconcile_noncomp(fetch, result["rows"])
     if args.reconcile_nc23_only:
         sources = {source["url"]: source for source in result.get("nc23Reconciliation", [])}
         sources.update({source["url"]: source for source in reconcile_noncomp(fetch, result["rows"])})
         result["nc23Reconciliation"] = list(sources.values())
     else:
         result["monthlyNc1Reports"] = reconcile_monthly_nc1(fetch, result["rows"])
+    if args.strict and MISSING:
+        raise RuntimeError("공식 자료 수집 실패: " + "; ".join(MISSING))
     output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f'{len(result["rows"])} saved records to {output.name}', flush=True)
     print("\n".join(MISSING), flush=True)
