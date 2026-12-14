@@ -1166,7 +1166,7 @@ const P2_STATUS = {
 const P2_TYPES = {comp:"경쟁", nc1:"비경쟁 I", nc2:"비경쟁 II", nc3:"비경쟁 III",
   nc4:"비경쟁 IV", bb:"매입", ex:"교환"};
 const P2_LIST_FIELDS = {
-  nc1:[["cap","배정 한도"],["won","실배정액"],["pay","납입일"]],
+  nc1:[["cap","배정 한도"],["won","실배정액"],["pay","납입일"],["monthlyResult","결과 원문"]],
   nc2:[["cap","인수가능액"],["won","행사액"],["exerciseRate","행사율 (%)"],["count","기관 수"]],
   nc3:[["cap","인수가능액"],["won","행사액"],["exerciseRate","행사율 (%)"],["count","기관 수"]],
   nc4:[["plan","발행예정액"],["bid","응찰액"],["btc","응찰률 (%)"],["won","낙찰액"],["rate","발행금리 (%)"]],
@@ -1300,7 +1300,7 @@ function p2Detail(row) {
     return `<span><b>${label}</b> ${p2Escape(value)}${sourceTag}</span>`;
   }).join("");
   const links = [p2Link(row.notice,"공고 원문"),p2Link(row.rateNotice,"발행금리 공고"),
-    p2Link(row.result,"결과 원문"),p2Link(row.monthlyResult,"월간 발행실적"),
+    p2Link(row.result,"결과 원문"),p2Link(row.monthlyResult,"월간 발행실적 원문"),
     p2Link(row.auctionResult && P2_DISCLOSURE+row.auctionResult,"연결 경쟁입찰 결과")]
     .filter(Boolean).join("");
   const content = `<div class="p2-meta">${metadata}</div>${p2Children(row)}<div class="p2-links">${links}</div>`;
@@ -1326,8 +1326,11 @@ function renderBlotter() {
     const id = p2Escape(row.id), expanded = row.id === p2Expanded, selected = row.id === selectedAuction?.id;
     const detailId = p2Escape("p2-detail-" + encodeURIComponent(row.id));
     if (competitive) return `<tr data-p2-id="${id}" class="${selected?"sel":""}">${p2CompetitiveCells(row)}</tr>`;
-    const values = fields.map(([field]) => `<td>${p2Escape(field === "targets" && row.targetCount != null
-      ? `${row.targetCount}종목` : p2Value(field, row[field]))}</td>`).join("");
+    const values = fields.map(([field]) => `<td>${field === "monthlyResult"
+      ? (row.monthlyReview && row.monthlyReview.match !== "noSeparateColumn"
+          ? p2Link(row.monthlyResult,"원문") : "") || "—"
+      : p2Escape(field === "targets" && row.targetCount != null
+        ? `${row.targetCount}종목` : p2Value(field, row[field]))}</td>`).join("");
     return `<tr data-p2-id="${id}" class="${selected?"sel":""}">
       <td><button type="button" class="p2-expand" aria-label="${p2Escape(row.nm)} 상세"
         aria-expanded="${expanded}" aria-controls="${detailId}">${expanded?"▾":"▸"}</button></td>
