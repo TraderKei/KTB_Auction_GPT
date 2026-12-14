@@ -45,6 +45,11 @@ const {chromium} = require("playwright");
     assert(spreadExamples.every(row=>Number.isFinite(row.spread) && row.spread>=-1.8 && row.spread<=2.2));
     for (const date of ["2026-12-07","2026-12-11"])
       assert(spreadExamples.some(row=>row.date===date && row.demo));
+    const tenYearNotice = await page.evaluate(() => {
+      const row=P2_ROWS.find(row=>row.d==="2026-12-14" && row.mat==="10Y" && row.t==="comp");
+      return {status:row?.status,time:row?.time,plan:row?.plan};
+    });
+    assert.deepEqual(tenYearNotice,{status:"announced",time:"10:40~11:00",plan:4000});
     assert(!(await page.locator("#calSummary").innerText()).includes("비경쟁인수 옵션 미시행"));
     assert.equal(await page.locator("#calSummary a").count(),0);
     const fifty = page.locator('#blotBody tr[data-p2-id="comp:2026-12-11:MOEF:MOSF_000000000080217"]');
