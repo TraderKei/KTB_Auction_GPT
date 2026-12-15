@@ -8,11 +8,12 @@ import hashlib
 import json
 import re
 import time
-from datetime import date
+from datetime import date, timedelta
 from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 import pdfplumber
 
@@ -55,24 +56,41 @@ def body_of(page):
 
 
 class Fetcher:
-    def __init__(self, cache):
+    def __init__(self, cache, revalidate=False):
         self.cache = cache
         cache.mkdir(parents=True, exist_ok=True)
         self.last = {}
+        self.revalidate = revalidate
+        self.seen = set()
 
     def get(self, url, name):
         target = self.cache / name
-        if not target.exists():
+        if not target.exists() or (self.revalidate and url not in self.seen):
             print(f"원문 확인: {name}", flush=True)
+            metadata = target.with_suffix(target.suffix + ".http.json")
+            headers = {"User-Agent": "KTB-Auction disclosure source reader", "Connection": "close"}
+            if target.exists() and metadata.exists():
+                validators = json.loads(metadata.read_text(encoding="utf-8"))
+                if validators.get("etag"):
+                    headers["If-None-Match"] = validators["etag"]
+                if validators.get("modified"):
+                    headers["If-Modified-Since"] = validators["modified"]
             host = urlsplit(url).netloc
             time.sleep(max(0, 0.55 - (time.monotonic() - self.last.get(host, 0))))
             self.last[host] = time.monotonic()
             for attempt in range(2):
                 try:
-                    request = Request(url, headers={"User-Agent": "KTB-Auction disclosure source reader", "Connection": "close"})
+                    request = Request(url, headers=headers)
                     with urlopen(request, timeout=12) as response:
                         data = response.read()
+                        validators = {"etag": response.headers.get("ETag"),
+                                      "modified": response.headers.get("Last-Modified")}
                     break
+                except HTTPError as error:
+                    if error.code == 304 and target.exists():
+                        self.seen.add(url)
+                        return target.read_bytes()
+                    raise
                 except (OSError, HTTPException):
                     if attempt:
                         raise
@@ -80,6 +98,8 @@ class Fetcher:
             if name.endswith(".pdf") and not data.startswith(b"%PDF"):
                 raise ValueError("attachment is not a PDF")
             target.write_bytes(data)
+            metadata.write_text(json.dumps(validators), encoding="utf-8")
+        self.seen.add(url)
         return target.read_bytes()
 
     def page(self, url, name):
@@ -486,18 +506,24 @@ def reconcile_noncomp(fetch, rows):
             for source in sources if source["url"] in used]
 
 
-def collect(fetch, snapshot):
+def collect(fetch, snapshot, since=None):
     catalog = {}
     # Recent results extend the 1–10 month source snapshot.
     for p in range(1, 17):
         page = fetch.page(f"{MOFE}/st/fnancstats/ktb50201.do?pageIndex={p}", f"result-list-{p}.html")
-        catalog.update((key, (title, day)) for key, title, day in posts(page) if day and day <= AS_OF)
+        entries = list(posts(page))
+        if since and p == 1 and not entries:
+            raise ValueError("최근 입찰결과 목록을 해석하지 못했습니다")
+        catalog.update((key, (title, day)) for key, title, day in entries
+                       if day and day <= AS_OF and (not since or day >= since))
+        if since and entries and all(day and day < since for _, _, day in entries):
+            break
     records = []
     competition = []
     for key, (title, day) in list(catalog.items()):
         if "비경쟁인수 결과" in title:
             records.extend(safe(key, lambda: parse_noncomp(fetch.page(DETAIL + key, key + ".html"), key, day), []))
-        elif day > "2026-12-01" and re.search(NAME, title) and "경쟁입찰 결과" in title:
+        elif (since or day > "2026-12-01") and re.search(NAME, title) and "경쟁입찰 결과" in title:
             latest = safe(key, lambda: parse_competitive(body_of(fetch.page(DETAIL + key, key + ".html")), key, day))
             if latest:
                 competition.append(latest)
@@ -548,7 +574,7 @@ def collect(fetch, snapshot):
     page = fetch.page(f"{MOFE}/st/fnancstats/ktb50601.do?bbsId={BBS}&menuNo=6050300", "recruit-list.html")
     recruit_rates = {}
     for key, title, day in posts(page):
-        if not day or not day.startswith("2026-") or day > AS_OF:
+        if not day or not day.startswith("2026-") or day > AS_OF or (since and day < since):
             continue
         if "발행금리 공고" in title:
             recruit_rates[day] = DETAIL + key
@@ -560,7 +586,7 @@ def collect(fetch, snapshot):
     for p in range(1, 4):
         page = fetch.page(f"{MOFE}/st/fnancstats/ktb50101.do?bbsId=MOSFBBS_000000000028&menuNo=4010100&pageIndex={p}", f"plan-list-{p}.html")
         for key, title, day in posts(page):
-            if day and day.startswith("2026-") and day <= AS_OF and "모집 방식 비경쟁인수" in title and "미실시" in title:
+            if day and day.startswith("2026-") and day <= AS_OF and (not since or day >= since) and "모집 방식 비경쟁인수" in title and "미실시" in title:
                 recruit.append(dict(t="nc4", d=day, nm=day[:7] + " 모집 발행", status="notHeld", notice=PLAN + key))
     # Direct policy releases that may be omitted from the ministry's issuance-plan subcategory.
     for day, link in [
@@ -570,20 +596,29 @@ def collect(fetch, snapshot):
         ("2026-09-22", PLAN + "MOSF_000000000079416"),
         ("2026-10-22", "https://eiec.kdi.re.kr/policy/materialView.do?num=288461"),
     ]:
-        if not any(r["d"].startswith(day[:7]) for r in recruit):
+        if not since and not any(r["d"].startswith(day[:7]) for r in recruit):
             recruit.append(dict(t="nc4", d=day, nm=day[:7] + " 모집 발행", status="notHeld", notice=link))
 
     notices = [("https://www.bok.or.kr/portal/bbs/P0001794/view.do?menuNo=200364&nttId=10096603",
                 "2026년 2월 국고채권 모집 발행 공고", "2026-02-24")]
+    if since:
+        notices = []
     for p in range(1, 11):
         page = fetch.page(f"https://ktb.moef.go.kr/isuNdReprchsPblanc.do?pageIndex={p}", f"notice-list-{p}.html")
+        page_dates = []
         for row in re.findall(r"<tr\b.*?</tr>", page, re.S):
             m = re.search(r"popup\('(https://www\.bok\.or\.kr/portal/[^']+)'\)[^>]*>(.*?)</a>", row, re.S)
             if not m:
                 continue
             title, day = plain(m[2]), dated(plain(row))
-            if day and day <= AS_OF and re.search(r'국고채권 (?:발행공고|매입 공고|교환 공고|모집 발행 공고)', title) and "외국환" not in title:
+            if day:
+                page_dates.append(day)
+            if day and day <= AS_OF and (not since or day >= since) and re.search(r'국고채권 (?:발행공고|매입 공고|교환 공고|모집 발행 공고)', title) and "외국환" not in title:
                 notices.append((html.unescape(m[1]), title, day))
+        if since and page_dates and max(page_dates) < since:
+            break
+        if since and p == 1 and not page_dates:
+            raise ValueError("최근 발행공고 목록을 해석하지 못했습니다")
     print(f"{len(set(notices))} official BOK notice entries", flush=True)
     issue_rows = []
     for i, (link, title, published) in enumerate(sorted(set(notices))):
@@ -622,7 +657,7 @@ def collect(fetch, snapshot):
         else:
             records.append(notice)
     rows = records + recruit + list(events.values())
-    if not any(row["t"] == "bb" and row["d"].startswith("2026-12") for row in rows):
+    if not since and not any(row["t"] == "bb" and row["d"].startswith("2026-12") for row in rows):
         rows.append(dict(t="bb", d="2026-12-01", monthOnly=True, nm="12월 국고채 매입 계획",
                          plan=2000, status="monthly", notice=PLAN + "MOSF_000000000080077",
                          published="2026-11-26", resultNote="월간 계획 기준 2·3·5년 경과종목 대상. 입찰일은 별도 공고."))
@@ -633,26 +668,60 @@ def collect(fetch, snapshot):
     return sorted(unique.values(), key=lambda r: (r["d"], r["t"], r["nm"]), reverse=True), competition
 
 
+def merge_incremental(previous, rows, competition):
+    result = dict(previous)
+    for field, incoming in (("rows", rows), ("competition", competition)):
+        key = (lambda row: row["id"]) if field == "rows" else (lambda row: row["code"])
+        merged = {key(row): dict(row) for row in previous.get(field, [])}
+        refreshed_results = {row["result"] for row in incoming if row.get("result")}
+        incoming_ids = {key(row) for row in incoming}
+        # A corrected result can rename or remove a row within the same disclosure.
+        merged = {identity: row for identity, row in merged.items()
+                  if identity in incoming_ids or row.get("result") not in refreshed_results}
+        for row in incoming:
+            identity = key(row)
+            # Preserve verified historical annotations that are absent from a fresh notice.
+            merged[identity] = {**merged.get(identity, {}), **row}
+        result[field] = sorted(merged.values(), key=lambda row: (row["d"], row.get("t", ""), row["nm"]), reverse=True)
+    # Checking the site alone must not create a new data revision.
+    if any(result.get(field) != sorted(previous.get(field, []),
+           key=lambda row: (row["d"], row.get("t", ""), row["nm"]), reverse=True)
+           for field in ("rows", "competition")):
+        result["asOf"] = AS_OF
+    else:
+        return previous
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", required=True, type=Path)
     parser.add_argument("--output", type=Path, default=ROOT / "data/ktb-v3-p2.json")
     parser.add_argument("--strict", action="store_true", help="Fail if any official source cannot be read.")
+    parser.add_argument("--incremental", action="store_true", help="Merge recent disclosures into the existing snapshot.")
     parser.add_argument("--reconcile-nc1-only", action="store_true",
                         help="Reconcile missing I amounts in the existing V3 snapshot only.")
     parser.add_argument("--reconcile-nc23-only", action="store_true",
                         help="Reconcile pending II/III options against official result disclosures.")
     args = parser.parse_args()
     output = args.output
-    fetch = Fetcher(args.cache)
-    if args.reconcile_nc1_only or args.reconcile_nc23_only:
+    fetch = Fetcher(args.cache, revalidate=args.incremental)
+    if args.incremental:
+        previous = json.loads((ROOT / "data/ktb-v3-p2.json").read_text(encoding="utf-8"))
+        since = (date.fromisoformat(previous["asOf"]) - timedelta(days=30)).isoformat()
+        print(f"증분 확인: {since} 이후 공고 (기존 자료 보존)", flush=True)
+        rows, competition = collect(fetch, {"noncomp": [], "events": []}, since=since)
+        result = merge_incremental(previous, rows, competition)
+    elif args.reconcile_nc1_only or args.reconcile_nc23_only:
         result = json.loads(output.read_text(encoding="utf-8"))
     else:
         snapshot = json.loads((ROOT / "data/ktb-v2-source.json").read_text(encoding="utf-8"))
         rows, competition = collect(fetch, snapshot)
         result = dict(asOf=AS_OF, rows=rows, competition=competition)
         result["nc23Reconciliation"] = reconcile_noncomp(fetch, result["rows"])
-    if args.reconcile_nc23_only:
+    if args.incremental:
+        pass
+    elif args.reconcile_nc23_only:
         sources = {source["url"]: source for source in result.get("nc23Reconciliation", [])}
         sources.update({source["url"]: source for source in reconcile_noncomp(fetch, result["rows"])})
         result["nc23Reconciliation"] = list(sources.values())

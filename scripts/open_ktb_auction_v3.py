@@ -29,7 +29,7 @@ def collect_snapshot(candidate: Path, cache: Path) -> None:
     try:
         # Inherit the console so source-reader progress and errors are visible immediately.
         collected = subprocess.run([sys.executable, "-u", str(ROOT / "scripts/collect_ktb_auction_v3.py"),
-                                    "--cache", str(cache), "--output", str(candidate), "--strict"],
+                                    "--cache", str(cache), "--output", str(candidate), "--strict", "--incremental"],
                                    cwd=ROOT, timeout=COLLECTION_TIMEOUT)
         if collected.returncode:
             raise RuntimeError(f"수집기 종료 코드 {collected.returncode} (위 오류 참조)")
@@ -45,7 +45,7 @@ def refresh() -> bool:
         work = Path(temporary)
         candidate = work / "snapshot.json"
         print("공식 입찰 공고·결과 확인 중...", flush=True)
-        collect_snapshot(candidate, work / "cache")
+        collect_snapshot(candidate, ROOT / ".cache/ktb-v3")
         new_data = json.loads(candidate.read_text(encoding="utf-8"))
         old_data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
         if new_data == old_data:

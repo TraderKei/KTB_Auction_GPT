@@ -96,7 +96,8 @@ const data = JSON.stringify(snapshot).replace(/[<\u2028\u2029]/g, char =>
   '\\u' + char.charCodeAt(0).toString(16).padStart(4, '0'));
 replace('const RESULTS = V2.results.concat(RECENT_RESULTS);', null,
   'const P2_SNAPSHOT = ' + data + ';\n' +
-  `const RESULTS = V2.results.concat(RECENT_RESULTS, P2_SNAPSHOT.competition ?? []);
+  `const RESULTS = [...new Map(V2.results.concat(RECENT_RESULTS, P2_SNAPSHOT.competition ?? [])
+  .map(row=>[row.code || [row.t,row.d,row.nm].join(":"),row])).values()];
 /* Missing competitive spreads are deterministic screen examples, never observed KOFIA yields. */
 RESULTS.filter(row=>row.t==="comp").forEach((row,index)=>{
   if (row.spr!=null || !(row.plan>0) || row.bid==null || row.won==null) return;
