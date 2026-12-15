@@ -47,6 +47,16 @@ class IncrementalTests(unittest.TestCase):
             self.assertEqual(request.call_count, 1)
             self.assertEqual(request.call_args.args[0].get_header("If-none-match"), "v1")
 
+    def test_result_only_scan_preserves_event_notice_metadata(self):
+        event = {"id": "event", "t": "ex", "d": "2026-11-18", "nm": "event",
+                 "children": [{"name": "bond", "coupon": 3.25, "won": 100},
+                              {"name": "unallocated", "coupon": 2.5}],
+                 "issue": {"name": "issue", "coupon": 4.5, "rate": 4.0}}
+        old = {"asOf": "2026-12-15", "rows": [event], "competition": []}
+        fresh = {**event, "children": [{"name": "bond", "won": 100}],
+                 "issue": {"name": "issue", "rate": 4.0}}
+        self.assertIs(merge_incremental(old, [fresh], []), old)
+
 
 if __name__ == "__main__":
     unittest.main()

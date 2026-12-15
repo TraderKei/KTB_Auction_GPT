@@ -681,7 +681,9 @@ def merge_incremental(previous, rows, competition):
         for row in incoming:
             identity = key(row)
             # Preserve verified historical annotations that are absent from a fresh notice.
-            merged[identity] = {**merged.get(identity, {}), **row}
+            merged[identity] = (merge_event(merged.get(identity, {}), row)
+                                if row.get("t") in ("bb", "ex")
+                                else {**merged.get(identity, {}), **row})
         result[field] = sorted(merged.values(), key=lambda row: (row["d"], row.get("t", ""), row["nm"]), reverse=True)
     # Checking the site alone must not create a new data revision.
     if any(result.get(field) != sorted(previous.get(field, []),
