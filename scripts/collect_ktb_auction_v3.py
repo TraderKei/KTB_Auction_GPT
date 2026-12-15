@@ -63,6 +63,7 @@ class Fetcher:
     def get(self, url, name):
         target = self.cache / name
         if not target.exists():
+            print(f"원문 확인: {name}", flush=True)
             host = urlsplit(url).netloc
             time.sleep(max(0, 0.55 - (time.monotonic() - self.last.get(host, 0))))
             self.last[host] = time.monotonic()

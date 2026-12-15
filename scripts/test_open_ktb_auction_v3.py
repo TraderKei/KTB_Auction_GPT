@@ -53,10 +53,31 @@ class StartupRefreshTests(unittest.TestCase):
             failed = type("Result", (), {"returncode": 1, "stdout": "", "stderr": "missing PDF"})()
             with patch.object(opener, "ROOT", root), patch.object(opener, "SNAPSHOT", snapshot), \
                     patch.object(opener, "PAGE", page), patch("subprocess.run", return_value=failed):
-                with self.assertRaisesRegex(RuntimeError, "missing PDF"):
+                with self.assertRaisesRegex(RuntimeError, "수집기 종료 코드 1"):
                     opener.refresh()
             self.assertEqual(snapshot.read_text(encoding="utf-8"), '{"rows":[1]}')
             self.assertEqual(page.read_text(encoding="utf-8"), "old page")
+
+    def test_timeout_stops_collection(self):
+        import subprocess
+        with patch("subprocess.run", side_effect=subprocess.TimeoutExpired("collector", 600)) as run:
+            with self.assertRaisesRegex(RuntimeError, "10분"):
+                opener.collect_snapshot(Path("candidate"), Path("cache"))
+        self.assertEqual(run.call_args.kwargs["timeout"], 600)
+        self.assertNotIn("capture_output", run.call_args.kwargs)
+
+    def test_browser_opens_before_slow_refresh(self):
+        events = []
+        with patch("webbrowser.open", side_effect=lambda _: events.append("open")), \
+                patch.object(opener, "refresh", side_effect=lambda: events.append("refresh") or True):
+            self.assertEqual(opener.main(), 0)
+        self.assertEqual(events, ["open", "refresh", "open"])
+
+    def test_failed_refresh_keeps_first_browser_open(self):
+        with patch("webbrowser.open") as browser, \
+                patch.object(opener, "refresh", side_effect=RuntimeError("network failure")):
+            self.assertEqual(opener.main(), 1)
+        browser.assert_called_once()
 
 
 if __name__ == "__main__":
